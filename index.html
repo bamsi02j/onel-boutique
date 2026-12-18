@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ONEL — Maison de mode</title>
+<meta name="claude:search" content="Site e-commerce de mode féminine haut de gamme : un défilé de mannequins sur fond blanc qui avancent quand on glisse, avec un nuage de poussière, et une colonne qui liste les pièces du look de face. Loupe sur les vêtements, nuancier de tissus, étapes de l'atelier, citation sur fond sombre, vidéos de la boutique en boucle et un film monté, fiches produit, panier et commande WhatsApp. Esthétique éditoriale blanche et serif, comme un site de tailleur de luxe ou un lookbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: maison de couture calme et sûre d'elle — blanc, air, détails fins, italiques.
+   IDEA: le défilé d'un atelier — la file de mannequins avance vers la cliente, chaque pièce du look de face est à vendre.
+   PICTURE: podium blanc en perspective (5 silhouettes, plus petites et plus floues au fond, poussière ocre à chaque pas) + colonne « le look ».
+   COLOUR+TYPE: blanc cassé, encre presque noire, moka du logo ONEL en accent unique ; Cormorant Garamond + Jost.
+   LAYOUT: nav fine qui devient pilule flottante, héros 3 colonnes, sections éditoriales alternées, citation sombre, panier en tiroir. */
+:root{color-scheme:light dark;--bg:light-dark(#FAF7F2,#15100C);--bg2:light-dark(#F1EBE3,#1E1712);--ink:light-dark(#1F1712,#F3EBE1);--soft:light-dark(#7A6A5E,#B9A897);--moka:light-dark(#6E4A33,#D2AE88);--line:light-dark(#E4DBD0,#33281F);--card:light-dark(#fff,#211913)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.6 Jost,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;line-height:1.02;margin:0;text-wrap:balance}
+h2{font-size:clamp(38px,5vw,64px)}h2 i,h1 i{color:var(--moka)}h3{font-size:24px;font-weight:500}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+.band{padding:clamp(64px,9vw,140px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.k{font-size:13px;color:var(--soft)}.note{font-size:13px;color:var(--soft)}
+.mk{display:inline-block;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 24px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);text-decoration:none;font-size:14px;font-weight:400;transition:transform .3s}
+.btn:hover{transform:translateY(-2px)}.btn.ghost{background:transparent;color:var(--ink)}
+:focus-visible{outline:2px solid var(--moka);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#pre{position:fixed;inset:0;z-index:200;background:#FAF7F2;display:grid;place-items:center;transition:opacity .8s,visibility .8s}
+#pre.out{opacity:0;visibility:hidden}
+#pre .mk{--m:url(logo.png);width:150px;aspect-ratio:652/518;color:#6E4A33;animation:rise 1.2s cubic-bezier(.2,.7,.1,1) both;-webkit-mask-size:contain;mask-size:contain}
+#pre i{position:absolute;bottom:38%;left:50%;width:120px;height:1px;background:#E4DBD0;transform:translateX(-50%);overflow:hidden}
+#pre i::after{content:"";position:absolute;inset:0;background:#6E4A33;transform-origin:left;animation:bar 1.3s ease-in-out both}
+@keyframes rise{from{opacity:0;transform:translateY(14px);clip-path:inset(100% 0 0 0)}to{opacity:1;transform:none;clip-path:inset(0)}}
+@keyframes bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.rv{opacity:0;transform:translateY(28px);transition:opacity 1s cubic-bezier(.2,.7,.1,1),transform 1s cubic-bezier(.2,.7,.1,1)}.rv.in{opacity:1;transform:none}
+video{display:block}
+</style>
+<div id="pre" aria-hidden="true"><span class="mk"></span><i></i></div>
+
+<style>
+.nav{position:fixed;z-index:50;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:100%;display:flex;align-items:center;gap:20px;padding:14px max(5vw,16px);transition:max-width .6s cubic-bezier(.2,.7,.1,1),top .6s,padding .6s,border-radius .6s,background .4s,box-shadow .4s}
+.nav.pill{top:12px;max-width:min(1000px,calc(100% - 24px));padding:7px 7px 7px 20px;border-radius:999px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px);box-shadow:0 10px 40px rgba(31,23,18,.12);border:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--moka);text-decoration:none}.brand .m{--m:url(mono.png);width:28px;height:28px}.brand .w{--m:url(word.png);width:72px;height:19px}
+.links{display:flex;gap:22px;margin:0 auto;flex-wrap:wrap}.links a{text-decoration:none;font-size:14px;color:var(--soft);white-space:nowrap}.nav.pill .links{gap:16px;flex-wrap:nowrap}.nav .cta{white-space:nowrap}@media(max-width:1180px){.nav.pill .links a:nth-child(n+6){display:none}}.links a:hover{color:var(--ink)}
+.ic{position:relative;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:transparent;display:grid;place-items:center}
+.ic b{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:var(--moka);color:#fff;font:500 11px/18px Jost;text-align:center}
+.nav .cta{display:none;min-height:40px;padding:0 18px;font-size:13px}.nav.pill .cta{display:inline-flex}
+@media(max-width:900px){.links{display:none}.nav .right{margin-left:auto}.nav.pill .cta{display:none}}
+</style>
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="ONEL, accueil"><span class="mk m"></span><span class="mk w"></span></a>
+  <nav class="links" aria-label="Navigation"><a href="#defile">Le défilé</a><a href="#film-maison">Le film</a><a href="#maison">La maison</a><a href="#atelier">L'atelier</a><a href="#matieres">Matières</a><a href="#boutique">Boutique</a><a href="#visite">Visite</a></nav>
+  <div class="right" style="display:flex;gap:8px;align-items:center">
+    <button class="ic" id="openCart" aria-label="Ouvrir le panier"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><b id="cc">0</b></button>
+    <a class="btn cta" id="navWa" href="#">Commander sur WhatsApp</a>
+  </div>
+</header>
+
+<style>
+#defile{min-height:100vh;padding:88px max(3vw,16px) 28px;display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,2.1fr) minmax(0,1fr);gap:clamp(12px,2vw,28px)}
+.intro{display:flex;flex-direction:column;justify-content:space-between;padding:10px 0 6px}
+.intro h1{font-size:clamp(34px,3.6vw,52px)}.intro p{color:var(--soft);font-size:15px;max-width:30ch}
+.lookno{font-family:"Cormorant Garamond",serif;font-size:64px;line-height:1;color:var(--moka)}.lookno small{font-size:20px;color:var(--soft)}
+.ctrl{display:flex;gap:8px;margin-top:14px}.ctrl button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;display:grid;place-items:center}
+.run{position:relative;min-height:min(80vh,760px);cursor:grab;touch-action:pan-y;user-select:none;overflow:hidden}
+.run:active{cursor:grabbing}
+.run::after{content:"";position:absolute;left:0;right:0;bottom:2%;height:1px;background:linear-gradient(90deg,transparent,var(--line) 30%,var(--line) 80%,transparent)}
+.fg{position:absolute;bottom:3%;height:90%;transform-origin:50% 100%;transition:transform 1s cubic-bezier(.2,.7,.1,1),filter 1s,opacity 1s,left 1s cubic-bezier(.2,.7,.1,1),bottom 1s cubic-bezier(.2,.7,.1,1);will-change:transform}
+.fg img{height:100%;width:auto;display:block;transform:translateX(-50%);filter:drop-shadow(0 18px 10px rgba(60,40,25,.12));pointer-events:none}
+.dust{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(176,128,88,.55),rgba(176,128,88,.18) 45%,transparent 70%);filter:blur(6px);animation:puff 2.4s ease-out forwards;z-index:3}
+@keyframes puff{0%{opacity:0;transform:translate(0,0) scale(.3)}15%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(2.2)}}
+.hintd{position:absolute;right:8px;bottom:14px;font-size:12px;color:var(--soft);display:flex;gap:8px;align-items:center;z-index:9}
+.shop{border-left:1px solid var(--line);padding-left:clamp(12px,1.6vw,22px);display:flex;flex-direction:column;gap:6px;padding-top:6px}
+.shop .k b{color:var(--ink);font-weight:400}
+.pc{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);animation:in .7s both}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.pc .im{position:relative;width:96px;aspect-ratio:3/4;background:#fff;border-radius:10px;overflow:hidden;cursor:zoom-in}
+.pc .im img{width:100%;height:100%;object-fit:contain}
+.pc h3{font-size:19px;line-height:1.15}.pc .pr{font-family:"Cormorant Garamond",serif;font-size:19px;white-space:nowrap;margin-top:4px}
+.plus{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;font-size:20px;line-height:1}.plus:hover{background:var(--ink);color:var(--bg)}
+.lens{position:fixed;z-index:80;width:170px;height:170px;border-radius:50%;pointer-events:none;border:1px solid rgba(255,255,255,.9);box-shadow:0 14px 40px rgba(31,23,18,.28);background:#fff no-repeat;opacity:0;transform:translate(-50%,-50%) scale(.6);transition:opacity .2s,transform .2s}
+.lens.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+@media(max-width:600px){#defile{padding-top:76px}.intro p:not(.k){display:none}.intro h1{font-size:34px}.lookno{font-size:40px}.intro>div:last-child{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.ctrl{margin-top:0}.run{min-height:60vh!important}}
+@media(max-width:1000px){#defile{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.run{grid-column:1/-1;grid-row:2;min-height:68vh}.intro{grid-column:1/-1;flex-direction:row;align-items:end;gap:20px;flex-wrap:wrap}.shop{grid-column:1/-1;border-left:0;padding-left:0}}
+</style>
+<section id="defile" aria-label="Le défilé">
+  <div class="intro" id="top">
+    <div><p class="k" style="margin:0 0 14px">Collection saison 2026 · Abidjan</p><h1>L'élégance <i>dans chaque détail.</i></h1>
+    <p>Des pièces choisies une à une pour sublimer la femme. Glissez le défilé : chaque tenue avance vers vous.</p></div>
+    <div><div class="lookno" id="lno">01 <small>/ 06</small></div><div class="k" id="lname"></div>
+    <div class="ctrl"><button id="prev" aria-label="Look précédent"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg></button><button id="next" aria-label="Look suivant"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+  </div>
+  <div class="run" id="run" tabindex="0" aria-label="Défilé : glissez ou utilisez les flèches du clavier"><div id="figs"></div>
+    <div class="hintd"><svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor"><path d="M1 6h24M19 1l6 5-6 5"/></svg>Glissez pour faire avancer la file</div></div>
+  <aside class="shop" aria-live="polite"><div class="k">Le look de face · <b id="sname"></b></div><div id="pieces"></div>
+    <p class="note" style="margin-top:8px">Survolez une pièce pour la voir à la loupe.</p></aside>
+</section>
+<div class="lens" id="lens"></div>
+
+<style>
+#film{position:relative;height:min(92vh,880px);overflow:hidden;background:#FAF7F2}
+#film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#film::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(20,13,9,.7),rgba(20,13,9,0) 55%)}
+#film .t{position:absolute;z-index:2;left:max(5vw,16px);right:max(5vw,16px);bottom:clamp(28px,5vw,64px);display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;color:#FAF7F2}
+#film h2{font-size:clamp(42px,6vw,84px);max-width:12ch}#film h2 i{color:#E2C39F}
+.stats{display:flex;gap:clamp(18px,3vw,44px)}.stats div{border-left:1px solid rgba(250,247,242,.35);padding-left:14px}
+.stats b{display:block;font-family:"Cormorant Garamond",serif;font-size:clamp(30px,3.4vw,44px);font-weight:400;line-height:1}.stats span{font-size:13px;color:#E8DCCF}
+</style>
+<section id="film" aria-label="ONEL en mouvement">
+  <video id="tri" muted loop playsinline preload="metadata" poster="triptych.webp" data-auto><source src="triptych.mp4" type="video/mp4"></video>
+  <div class="t rv"><h2>Vue sur TikTok, <i>portée à Abidjan.</i></h2>
+  <div class="stats"><div><b>100K</b><span>abonnés TikTok</span></div><div><b>2M</b><span>j'aime</span></div><div><b>S–XXL</b><span>toutes les silhouettes</span></div></div></div>
+</section>
+
+<style>
+.edits{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(14px,2vw,28px);align-items:start}
+.edits figure{margin:0}.edits img,.edits .ev{width:100%;display:block;object-fit:cover;border-radius:4px;aspect-ratio:4/5;background:var(--bg2)}
+.edits figcaption{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-size:14px}.edits figcaption b{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:500}
+.e1{grid-column:1/6}.e1 img{aspect-ratio:4/5}.e2{grid-column:7/11;margin-top:120px}.e2 img{aspect-ratio:4/5}.e3{grid-column:3/7;margin-top:-60px}.e3 img{aspect-ratio:1}.etext{grid-column:8/13;align-self:center}
+@media(max-width:760px){.edits>*{grid-column:1/-1!important;margin-top:0!important}}
+</style>
+<section class="band" id="maison"><div class="wrap">
+  <div class="edits">
+    <div class="e1" style="grid-column:1/7"><h2>Trois univers, <i>une seule maison.</i></h2><p class="k" style="font-size:15px;max-width:44ch;margin-top:18px">La mode, la beauté et le soin réunis sous un même toit, à Angré. Un espace pensé entièrement pour la femme.</p></div>
+    <figure class="e2 rv" style="grid-column:8/13;margin-top:0"><video class="ev" muted loop playsinline preload="none" poster="loop-mode.webp" data-auto aria-label="Tenues ONEL portées en ville, le soir"><source src="loop-mode.mp4" type="video/mp4"></video><figcaption><b>La mode</b><span class="k">Robes, ensembles, tailleurs</span></figcaption></figure>
+    <figure class="e1 rv" style="margin-top:-40px"><video class="ev" muted loop playsinline preload="none" poster="loop-beaute.webp" data-auto aria-label="Shooting coiffure : tresses et cheveux"><source src="loop-beaute.mp4" type="video/mp4"></video><figcaption><b>La beauté</b><span class="k">Coiffure &amp; tresses</span></figcaption></figure>
+    <figure class="e2"><img src="cosmetics.webp" alt="Flacons de soins ONEL sur un socle en pierre crème" loading="lazy"><figcaption><b>Onel Cosmetics</b><span class="k">Teint, corps, cheveux</span></figcaption></figure>
+  </div>
+</div></section>
+
+<style>
+.loupe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,6vw,90px);align-items:center}
+.zoom{position:relative;background:#fff;border-radius:6px;aspect-ratio:4/5;overflow:hidden;cursor:zoom-in}
+.zoom img{width:100%;height:100%;object-fit:contain;display:block}
+.zoom .tag{position:absolute;left:16px;bottom:16px;font-size:12px;color:#7A6A5E;background:#FAF7F2;padding:6px 12px;border-radius:99px}
+.loupe p{color:var(--soft);max-width:44ch}
+.specs{list-style:none;padding:0;margin:26px 0;display:grid;gap:0}.specs li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px}.specs li span{color:var(--soft)}
+@media(max-width:760px){.loupe{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="background:var(--bg2)"><div class="wrap loupe">
+  <div class="zoom" id="zoomBox" data-src="p-blazer.webp"><img src="p-blazer.webp" alt="Blazer rouge oversize, vue de face"><span class="tag">Passez la souris, ou touchez</span></div>
+  <div><h2>On ne vend pas des vêtements <i>sur un portant.</i></h2>
+  <p style="margin-top:20px">Chaque pièce est choisie pour sa tombée, son toucher et la façon dont elle épouse la silhouette. Regardez de près : la loupe grossit deux fois et demie.</p>
+  <ul class="specs"><li>Tailles<span>du S au XXL selon les modèles</span></li><li>Matières<span>lin, crêpe, coton léger</span></li><li>Essayage<span>en boutique, à Angré</span></li><li>Commande<span>WhatsApp, livraison à Abidjan</span></li></ul>
+  <a class="btn" href="#boutique">Voir la boutique</a></div>
+</div></section>
+
+<style>
+#reel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:center}
+.phone{position:relative;width:min(340px,78vw);aspect-ratio:9/16;border-radius:34px;overflow:hidden;background:#1F1712;box-shadow:0 40px 80px -30px rgba(60,40,25,.45),0 0 0 8px #fff,0 0 0 9px var(--line);cursor:pointer}
+.phone video{width:100%;height:100%;object-fit:cover}
+.phone .pl{position:absolute;right:14px;bottom:14px;width:46px;height:46px;border-radius:50%;background:rgba(250,247,242,.9);color:#1F1712;border:0;display:grid;place-items:center}
+.reel-l p,.reel-r p{color:var(--soft);max-width:34ch}.reel-r{display:grid;gap:18px}
+.reel-r div{border-top:1px solid var(--line);padding-top:12px}.reel-r b{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:500;display:block}
+.lb{position:fixed;inset:0;z-index:120;background:rgba(15,10,7,.92);display:none;place-items:center;padding:20px}.lb.open{display:grid}
+.lb video{max-height:88vh;max-width:100%;aspect-ratio:9/16;border-radius:16px;background:#000}
+.lb button{position:absolute;top:16px;right:16px;width:46px;height:46px;border-radius:50%;border:1px solid #5a4a3e;background:transparent;color:#fff;font-size:22px}
+@media(max-width:860px){#reel{grid-template-columns:minmax(0,1fr)}.phone{margin:0 auto}.reel-l{text-align:center}.reel-l p{margin-inline:auto}}
+</style>
+<section class="band" id="film-maison"><div class="wrap" id="reel">
+  <div class="reel-l rv"><p class="k">Le film de la maison</p><h2>ONEL, <i>en mouvement.</i></h2><p style="margin-top:18px">Les plus belles vidéos de la boutique réunies en un seul film : la rue, l'atelier, les tresses, le jour de l'ouverture.</p><p style="margin-top:22px"><button class="btn" id="openReel" type="button">Voir le film en grand</button></p></div>
+  <div class="phone rv" id="phone" role="button" tabindex="0" aria-label="Agrandir le film"><video id="reelv" muted loop playsinline preload="none" poster="showreel.webp" data-auto><source src="showreel.mp4" type="video/mp4"></video><span class="pl" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span></div>
+  <div class="reel-r rv"><div><b>Tournée à Abidjan</b><span class="k">Angré, Cocody et les rues de la ville</span></div><div><b>Portée par vous</b><span class="k">les Onel girls, du S au XXL</span></div><div><b>Sur TikTok</b><a class="k" href="https://www.tiktok.com/@yaolionnellaliondra">@yaolionnellaliondra</a></div></div>
+</div></section>
+<div class="lb" id="lb" role="dialog" aria-label="Film ONEL"><button id="lbx" aria-label="Fermer">×</button><video id="lbv" controls playsinline preload="none" poster="showreel.webp"><source src="showreel.mp4" type="video/mp4"></video></div>
+
+<style>
+#atelier{position:relative;min-height:92vh;display:flex;align-items:flex-end;color:#FAF7F2;overflow:hidden;padding:clamp(40px,6vw,90px) max(5vw,16px)}
+#atelier>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.08);transition:transform 2.4s cubic-bezier(.2,.7,.1,1)}
+#atelier.seen>img{transform:scale(1)}
+#atelier::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,13,9,.72),rgba(20,13,9,.15) 60%),linear-gradient(0deg,rgba(20,13,9,.5),transparent 50%);z-index:1}
+#atelier .t{position:relative;z-index:2;max-width:560px}#atelier h2{font-size:clamp(48px,7vw,96px)}#atelier h2 i{color:#E2C39F}#atelier p{color:#E8DCCF;max-width:42ch}
+</style>
+<section id="atelier"><img src="atelier.webp" alt="Mains d'une couturière coupant un lin chocolat aux ciseaux de tailleur" loading="lazy">
+  <div class="t"><p class="k" style="color:#D9C6B2">L'atelier ONEL</p><h2>Fait lentement, <i>avec soin.</i></h2><p>Des mois de travail, de patience et de passion avant d'ouvrir nos portes. Chaque détail compte, jusqu'au dernier point.</p></div>
+</section>
+
+<style>
+.mat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,6vw,90px);align-items:center}
+.sws{display:flex;gap:14px;flex-wrap:wrap;margin:30px 0 18px}
+.sw{width:62px;height:62px;border-radius:50%;border:2px solid transparent;padding:4px;background:transparent;transition:transform .3s}
+.sw span{display:block;width:100%;height:100%;border-radius:50%;background-image:url(drape.webp);background-size:300%;background-blend-mode:multiply;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.sw[aria-pressed=true]{border-color:var(--ink);transform:translateY(-4px)}
+.arch{position:relative;aspect-ratio:3/4;border-radius:999px 999px 8px 8px;overflow:hidden}
+.arch img{width:100%;height:100%;object-fit:cover;display:block}
+.arch .tint{position:absolute;inset:0;mix-blend-mode:color;opacity:.9;transition:background-color .8s}.arch .shade{position:absolute;inset:0;mix-blend-mode:multiply;opacity:.35;transition:background-color .8s}
+.arch .cap{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(250,247,242,.92);color:#1F1712;font-size:13px;padding:7px 16px;border-radius:99px;white-space:nowrap}
+#swName{font-family:"Cormorant Garamond",serif;font-size:28px}
+@media(max-width:760px){.mat{grid-template-columns:minmax(0,1fr)}.arch{max-width:420px;margin:0 auto;width:100%}}
+</style>
+<section class="band" id="matieres"><div class="wrap mat">
+  <div><h2>Choisissez la couleur <i>avant la pièce.</i></h2>
+  <p class="k" style="font-size:15px;max-width:44ch;margin-top:18px">Nos ensembles en lin existent dans toute une palette. Touchez une pastille pour voir la matière changer.</p>
+  <div class="sws" id="sws" role="group" aria-label="Couleurs"></div>
+  <div id="swName"></div><p class="k" id="swDesc" style="margin-top:4px"></p></div>
+  <div class="arch"><img src="drape.webp" alt="Tissu drapé en gros plan"><div class="tint" id="tint"></div><div class="shade" id="shade2"></div><span class="cap" id="swCap"></span></div>
+</div></section>
+
+<style>
+.steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,6vw,90px);align-items:start}
+.st{border-top:1px solid var(--line)}
+.st button{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) 24px;gap:14px;align-items:baseline;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:20px 0}
+.st .n{font-size:13px;color:var(--soft)}.st b{font-family:"Cormorant Garamond",serif;font-size:26px;font-weight:500}
+.st .d{grid-column:2/3;color:var(--soft);font-size:15px;max-height:0;overflow:hidden;transition:max-height .5s}
+.st button[aria-expanded=true] .d{max-height:120px;margin-top:8px}
+.steps figure{margin:0;position:sticky;top:100px}.steps figure img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:4px;display:block}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}.steps figure{position:static}}
+</style>
+<section class="band" style="background:var(--bg2)"><div class="wrap steps">
+  <div><h2>De votre message <i>à votre porte.</i></h2><p class="k" style="font-size:15px;margin:18px 0 34px;max-width:44ch">Commander chez ONEL, c'est simple et personnel.</p><div class="st" id="steps"></div></div>
+  <figure><img src="croquis.webp" alt="Carnet de croquis de robes, échantillons de tissu et café" loading="lazy"></figure>
+</div></section>
+
+<style>
+.bq{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:34px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{height:42px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:transparent;font-size:14px}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:clamp(14px,2vw,26px)}
+.card .ph{position:relative;aspect-ratio:3/4;background:#fff;border-radius:6px;overflow:hidden;cursor:zoom-in}
+.card .ph img{width:100%;height:100%;object-fit:contain;transition:transform 1s}.card:hover .ph img{transform:scale(1.04)}
+.card .row{display:flex;flex-direction:column;gap:2px;margin-top:12px}
+.card h3{font-size:21px}.card .pr{font-family:"Cormorant Garamond",serif;font-size:20px;white-space:nowrap}
+.card .add{margin-top:10px;width:100%;height:44px;border-radius:99px;border:1px solid var(--line);background:transparent;font-size:14px}.card .add:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<section class="band" id="boutique"><div class="wrap">
+  <div class="bq"><h2>La <i>boutique</i></h2><div class="chips" id="chips" role="group" aria-label="Filtrer"></div></div>
+  <div class="grid" id="grid"></div>
+  <p class="note" style="margin-top:24px">Prix repris des publications ONEL quand ils étaient indiqués, sinon « prix sur demande ».</p>
+</div></section>
+
+<style>
+#avis{background:#2A211B;color:#F3EBE1}
+.qt{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,6vw,90px);align-items:center}
+.qt img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:4px;display:block}
+.qt blockquote{margin:0;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(28px,3.4vw,44px);line-height:1.15;min-height:4.6em;transition:opacity .4s}
+.qt .by{margin-top:22px;font-size:13px;color:#BFAE9C}
+.qn{display:flex;gap:10px;align-items:center;margin-top:30px}.qn button{width:44px;height:44px;border-radius:50%;border:1px solid #5a4a3e;background:transparent;color:#F3EBE1;display:grid;place-items:center}
+.qn i{width:28px;height:1px;background:#5a4a3e}.qn i.on{background:#F3EBE1}
+@media(max-width:760px){.qt{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="avis"><div class="wrap qt">
+  <img src="atelier.webp" alt="L'atelier ONEL" loading="lazy" style="object-position:30% 50%">
+  <div><svg width="34" height="24" viewBox="0 0 34 24" fill="#D2AE88"><path d="M0 24V13C0 5 5 0 13 0v5c-4 0-7 3-7 8h7v11zm20 0V13c0-8 5-13 13-13v5c-4 0-7 3-7 8h7v11z"/></svg>
+  <blockquote id="qt" style="margin-top:24px"></blockquote><div class="by" id="qby">La fondatrice d'ONEL</div>
+  <div class="qn"><button id="qp" aria-label="Citation précédente"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg></button><span id="qd" style="display:flex;gap:6px"></span><button id="qx" aria-label="Citation suivante"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+</div></section>
+
+<style>
+.visit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:40px}
+.visit div{border-top:1px solid var(--line);padding-top:16px}.visit b{display:block;font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:500;white-space:nowrap}
+@media(max-width:700px){.visit{grid-template-columns:minmax(0,1fr)}}
+footer{padding:80px max(5vw,16px) 36px;text-align:center;border-top:1px solid var(--line)}
+footer .logo{--m:url(logo.png);width:min(220px,56vw);aspect-ratio:652/518;color:var(--moka);display:block;margin:0 auto 24px}
+</style>
+<section class="band" id="visite"><div class="wrap">
+  <div style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(24px,5vw,70px);align-items:end" class="vgrid">
+  <div class="rv"><h2>Venez nous voir <i>à Angré.</i></h2><p class="k" style="font-size:15px;max-width:42ch;margin-top:16px">Essayez les pièces, faites-vous coiffer, repartez sublime. La boutique vous accueille à deux pas d'ANASA.</p></div>
+  <video class="rv" muted loop playsinline preload="none" poster="loop-boutique.webp" data-auto style="width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:200px 200px 6px 6px" aria-label="L'intérieur de la boutique ONEL"><source src="loop-boutique.mp4" type="video/mp4"></video></div>
+  <style>@media(max-width:700px){.vgrid{grid-template-columns:minmax(0,1fr)!important}}</style>
+  <div class="visit"><div><b>Angré 8e tranche</b><span class="k">à deux pas d'ANASA, Abidjan</span></div><div><b>+225 01 52 99 39 84</b><span class="k">numéro de la boutique</span></div><div><b>+225 07 03 40 79 95</b><span class="k">commandes WhatsApp</span></div></div>
+  <p style="margin-top:34px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" id="visitWa" href="#">Écrire sur WhatsApp</a><a class="btn ghost" href="https://www.tiktok.com/@yaolionnellaliondra">Suivre ONEL sur TikTok</a></p>
+</div></section>
+<footer><span class="mk logo" role="img" aria-label="ONEL"></span><p class="k">Mode · Beauté · Coiffure · Bien-être — Abidjan</p><p class="note">Maquette : visuels générés par IA, à remplacer par les photos des pièces réelles.</p></footer>
+
+<style>
+.drawer{position:fixed;inset:0;z-index:90;pointer-events:none}
+.drawer .sh{position:absolute;inset:0;background:rgba(20,13,9,.45);opacity:0;transition:opacity .35s}
+.drawer .pn{position:absolute;right:0;top:0;bottom:0;width:min(420px,100%);background:var(--bg);transform:translateX(100%);transition:transform .45s cubic-bezier(.2,.7,.1,1);display:flex;flex-direction:column;padding:22px}
+.drawer.open{pointer-events:auto}.drawer.open .sh{opacity:1}.drawer.open .pn{transform:none}
+.lines{flex:1;overflow:auto;display:grid;align-content:start;gap:14px;margin:18px 0}
+.ln{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center}.ln img{width:60px;height:80px;object-fit:contain;background:#fff;border-radius:8px}
+.ln small{color:var(--soft);display:block}.qty{display:flex;align-items:center;gap:6px}.qty button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;z-index:95;transition:transform .4s;font-size:14px}.toast.on{transform:translate(-50%,0)}
+</style>
+<div class="drawer" id="drawer" aria-hidden="true"><div class="sh" id="shade"></div>
+  <div class="pn" role="dialog" aria-label="Panier">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:30px;font-weight:400">Votre panier</h3><button class="ic" id="closeCart" aria-label="Fermer">×</button></div>
+    <div class="lines" id="lines"></div>
+    <div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px"><span>Sous-total</span><span id="tot" style="font-family:'Cormorant Garamond',serif;font-size:24px"></span></div>
+    <p class="note">La commande s'ouvre dans WhatsApp, prête à envoyer. Numéro : +225 07 03 40 79 95. Livraison confirmée par la boutique.</p>
+    <a class="btn" id="checkout" href="#">Commander sur WhatsApp</a>
+  </div></div>
+<div class="toast" id="toast"></div>
+<style>
+.qv{position:fixed;inset:0;z-index:110;display:none;place-items:center;background:rgba(20,13,9,.5);padding:16px}.qv.open{display:grid}
+.qv .box{background:var(--bg);width:min(900px,100%);max-height:92vh;overflow:auto;border-radius:10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);animation:in .4s both}
+.qv .im{background:#fff;aspect-ratio:3/4;cursor:zoom-in}.qv .im img{width:100%;height:100%;object-fit:contain}
+.qv .tx{padding:clamp(20px,3vw,40px);display:flex;flex-direction:column;gap:14px;position:relative}
+.qv h3{font-size:36px;font-weight:400}.qv .pr{font-family:"Cormorant Garamond",serif;font-size:28px}
+.szs{display:flex;gap:8px;flex-wrap:wrap}.sz{min-width:46px;height:46px;border-radius:10px;border:1px solid var(--line);background:transparent}.sz[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.qv .x{position:absolute;top:12px;right:12px}
+@media(max-width:700px){.qv .box{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="qv" id="qv" role="dialog" aria-label="Fiche produit"><div class="box">
+  <div class="im" id="qvim" data-z=""><img id="qvimg" alt=""></div>
+  <div class="tx"><button class="ic x" id="qvx" aria-label="Fermer">×</button><span class="k" id="qvcat"></span><h3 id="qvn"></h3><span class="k" id="qvc"></span><span class="pr" id="qvp"></span>
+  <div id="qvsz"></div><p class="k" style="margin:0">Essayage possible en boutique à Angré. Livraison à Abidjan confirmée sur WhatsApp.</p>
+  <button class="btn" id="qvadd">Ajouter au panier</button><a class="btn ghost" id="qvwa" href="#">Demander sur WhatsApp</a></div>
+</div></div>
+
+<script>
+{
+const WA='2250703407995',$=s=>document.querySelector(s);
+const wa=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
+const fmt=n=>n==null?'Prix sur demande':n.toLocaleString('fr-FR').replace(/\s/g,' ')+' F';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const I={
+ 'amaya-choco':{n:'Ensemble Amaya',c:'Chocolat',p:20000,img:'p-veste-marron',cat:'Ensembles',sz:'M · XL · XXL'},
+ 'amaya-choco-pant':{n:'Pantalon Amaya',c:'Chocolat · inclus dans l\'ensemble',p:null,img:'p-pantalon-marron',cat:'Ensembles',sz:''},
+ 'sac':{n:'Sac demi-lune',c:'Cuir chocolat',p:null,img:'p-sac',cat:'Accessoires',sz:''},
+ 'azora':{n:'Robe Azora',c:'Émeraude',p:20000,img:'p-robe-azora',cat:'Robes',sz:'Taille standard'},
+ 'bijoux':{n:'Joncs & créoles',c:'Doré',p:null,img:'p-bijoux',cat:'Accessoires',sz:''},
+ 'blazer':{n:'Blazer Signature',c:'Rouge corail',p:null,img:'p-blazer',cat:'Tailleurs',sz:''},
+ 'pant-rouge':{n:'Pantalon de tailleur',c:'Rouge corail',p:null,img:'p-pantalon-rouge',cat:'Tailleurs',sz:''},
+ 'amaya-sable':{n:'Ensemble Amaya',c:'Sable',p:20000,img:'p-blouse-sable',cat:'Ensembles',sz:'M · L · XL · XXL'},
+ 'amaya-sable-pant':{n:'Pantalon Amaya',c:'Sable · inclus dans l\'ensemble',p:null,img:'p-pantalon-sable',cat:'Ensembles',sz:''},
+ 'oryne':{n:'Robe Oryne',c:'Bleu ciel & blanc',p:20000,img:'p-robe-oryne',cat:'Robes',sz:'Taille standard'},
+ 'sandales':{n:'Sandales fines',c:'Cuir blanc',p:null,img:'p-sandales',cat:'Accessoires',sz:''},
+ 'elegance':{n:'Robe Élégance',c:'Noir',p:null,img:'p-robe-noire',cat:'Robes',sz:'M · L · XL · XXL'}
+};
+const L=[{img:'look-marron',name:'Amaya chocolat',items:['amaya-choco','amaya-choco-pant','sac']},{img:'look-azora',name:'Azora émeraude',items:['azora','bijoux']},{img:'look-tailleur',name:'Tailleur Signature',items:['blazer','pant-rouge','bijoux']},{img:'look-sable',name:'Amaya sable',items:['amaya-sable','amaya-sable-pant']},{img:'look-oryne',name:'Oryne bleu ciel',items:['oryne','sandales']},{img:'look-noir',name:'Élégance noire',items:['elegance','bijoux']}];
+
+/* nav pill */
+const nav=$('#nav');const onS=()=>nav.classList.toggle('pill',scrollY>innerHeight*.6);addEventListener('scroll',onS,{passive:true});onS();
+['#navWa','#visitWa'].forEach(s=>$(s).href=wa('Bonjour ONEL, je souhaite passer une commande.'));
+
+/* runway */
+const SL=[{x:66,b:3,s:1,bl:0,o:1},{x:45,b:12,s:.72,bl:1.2,o:.97},{x:30,b:19,s:.55,bl:2.6,o:.88},{x:18.5,b:24,s:.43,bl:4,o:.72},{x:9,b:28,s:.35,bl:5.5,o:.5}];
+const N=L.length;let cur=0;const run=$('#run'),figs=$('#figs');
+figs.innerHTML=L.map((l,i)=>`<div class="fg"><img src="${l.img}.webp" alt="${esc(l.name)}" draggable="false"></div>`).join('');
+const els=[...figs.children];
+function place(){els.forEach((el,i)=>{const k=(i-cur+N)%N;let s=SL[k],z=20-k;
+ if(!s){s={x:84,b:-2,s:1.12,bl:6,o:0};z=21}
+ el.style.left=s.x+'%';el.style.bottom=s.b+'%';el.style.zIndex=z;el.style.transform=`scale(${s.s})`;el.style.filter=`blur(${s.bl}px)`;el.style.opacity=s.o;});
+ $('#lno').innerHTML=String(cur+1).padStart(2,'0')+' <small>/ '+String(N).padStart(2,'0')+'</small>';$('#lname').textContent=L[cur].name;$('#sname').textContent=L[cur].name;
+ $('#pieces').innerHTML=L[cur].items.map((id,j)=>{const p=I[id];return `<div class="pc" style="animation-delay:${j*.08}s"><div class="im" data-z="${p.img}.webp"><img src="${p.img}.webp" alt="${esc(p.n+' '+p.c)}"></div><div><h3>${esc(p.n)}</h3><div class="k">${esc(p.c)}</div><div class="pr">${fmt(p.p)}</div></div><button class="plus" data-add="${id}" aria-label="Ajouter ${esc(p.n)} au panier">+</button></div>`}).join('');}
+function dust(){const r=run.getBoundingClientRect();const x=r.width*SL[0].x/100;for(let i=0;i<5;i++){const d=document.createElement('span');d.className='dust';const sz=60+Math.random()*90;d.style.cssText=`width:${sz}px;height:${sz*.6}px;left:${x-sz/2+(Math.random()*80-40)}px;bottom:${r.height*.03+Math.random()*30}px;--dx:${-80-Math.random()*160}px;--dy:${-10-Math.random()*40}px;animation-delay:${i*.08}s`;run.appendChild(d);setTimeout(()=>d.remove(),2800)}}
+function step(d){cur=(cur+d+N)%N;place();if(d>0)dust()}
+$('#next').onclick=()=>step(1);$('#prev').onclick=()=>step(-1);
+let sx=null;run.addEventListener('pointerdown',e=>{sx=e.clientX;run.setPointerCapture(e.pointerId)});
+run.addEventListener('pointermove',e=>{if(sx==null)return;const dx=e.clientX-sx;if(Math.abs(dx)>60){step(dx>0?1:-1);sx=e.clientX}});
+const up=()=>{sx=null};run.addEventListener('pointerup',up);run.addEventListener('pointercancel',up);
+run.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+let wl=0;run.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();wl+=e.deltaX;if(Math.abs(wl)>70){step(wl<0?1:-1);wl=0}},{passive:false});
+
+/* loupe x2.5 */
+const lens=$('#lens');const Z=2.5;
+function lensAt(box,src,e){const r=box.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;if(x<0||y<0||x>r.width||y>r.height){lens.classList.remove('on');return}
+ const im=box.querySelector('img');const iw=im.naturalWidth||3,ih=im.naturalHeight||4;const sc=Math.min(r.width/iw,r.height/ih);const dw=iw*sc,dh=ih*sc,ox=(r.width-dw)/2,oy=(r.height-dh)/2;
+ lens.style.backgroundImage=`url(${src})`;lens.style.backgroundSize=`${dw*Z}px ${dh*Z}px`;lens.style.backgroundPosition=`${85-(x-ox)*Z}px ${85-(y-oy)*Z}px`;lens.style.left=e.clientX+'px';lens.style.top=e.clientY+'px';lens.classList.add('on')}
+document.addEventListener('pointermove',e=>{const b=e.target.closest&&e.target.closest('[data-z],#zoomBox');if(!b){lens.classList.remove('on');return}lensAt(b,b.dataset.z||b.dataset.src,e)});
+document.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')lens.classList.remove('on')});
+addEventListener('scroll',()=>lens.classList.remove('on'),{passive:true});
+
+/* atelier reveal */
+new IntersectionObserver(es=>es.forEach(en=>en.isIntersecting&&en.target.classList.add('seen')),{threshold:.3}).observe($('#atelier'));
+
+/* swatches */
+const SW=[['Chocolat','#6b4630','Lin lavé, la couleur signature de la maison.'],['Sable','#cbb593','Le neutre qui va avec tout, du bureau au week-end.'],['Émeraude','#2f7a52','Profond et lumineux sur les peaux dorées.'],['Corail','#d4482a','Pour les femmes qui entrent dans une pièce et se font remarquer.'],['Ciel','#a9c6e6','Léger comme une matinée à Assinie.'],['Noir','#2a2523','L\'élégance qui ne se discute pas.']];
+let sw=0;function sws(){$('#sws').innerHTML=SW.map((s,i)=>`<button class="sw" aria-pressed="${i===sw}" aria-label="${s[0]}"><span style="background-color:${s[1]}"></span></button>`).join('');$('#tint').style.backgroundColor=SW[sw][1];$('#shade2').style.backgroundColor=SW[sw][1];$('#swName').textContent=SW[sw][0];$('#swDesc').textContent=SW[sw][2];$('#swCap').textContent='Lin · '+SW[sw][0]}
+$('#sws').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;sw=[...b.parentNode.children].indexOf(b);sws()});sws();
+
+/* steps */
+const ST=[['Choisissez','Parcourez le défilé et la boutique, ou passez nous voir à Angré.'],['Écrivez-nous','Votre panier s\'envoie sur WhatsApp avec les tailles et les couleurs.'],['Confirmation','La boutique vérifie la disponibilité et le prix de livraison avec vous.'],['Livraison','Votre tenue arrive chez vous à Abidjan, ou vous la récupérez en boutique.']];
+let so=0;function steps(){$('#steps').innerHTML=ST.map((s,i)=>`<button aria-expanded="${i===so}"><span class="n">0${i+1}</span><span><b>${s[0]}</b><div class="d">${s[1]}</div></span><span>${i===so?'−':'+'}</span></button>`).join('')}
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;so=[...b.parentNode.children].indexOf(b);steps()});steps();
+
+/* shop grid */
+const cats=['Tout','Ensembles','Robes','Tailleurs','Accessoires'];let cf='Tout';
+const shopIds=['amaya-choco','azora','blazer','amaya-sable','oryne','elegance','pant-rouge','sac','sandales','bijoux'];
+function chips(){$('#chips').innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c===cf}">${c}</button>`).join('')}
+function grid(){$('#grid').innerHTML=shopIds.filter(id=>cf==='Tout'||I[id].cat===cf).map(id=>{const p=I[id];return `<article class="card"><div class="ph" data-z="${p.img}.webp"><img src="${p.img}.webp" alt="${esc(p.n+' '+p.c)}" loading="lazy"></div><div class="row"><div><h3>${esc(p.n)}</h3><div class="k">${esc(p.c)}${p.sz?' · '+esc(p.sz):''}</div></div><span class="pr">${fmt(p.p)}</span></div><button class="add" data-add="${id}">Ajouter au panier</button></article>`}).join('')}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cf=b.textContent;chips();grid()});chips();grid();
+
+/* quotes: words from the founder's own posts */
+const Q=['ONEL est bien plus qu\'une boutique. C\'est un rêve que j\'ai décidé de construire.','Des pièces soigneusement sélectionnées, des modèles qui subliment la femme.','Un espace dédié à la femme : la mode, la beauté, la coiffure et le bien-être.'];
+let qi=0;function q(){const b=$('#qt');b.style.opacity=0;setTimeout(()=>{b.textContent='« '+Q[qi]+' »';b.style.opacity=1},250);$('#qd').innerHTML=Q.map((_,i)=>`<i class="${i===qi?'on':''}"></i>`).join('')}
+$('#qp').onclick=()=>{qi=(qi+Q.length-1)%Q.length;q()};$('#qx').onclick=()=>{qi=(qi+1)%Q.length;q()};q();
+
+/* cart */
+let cart=[];try{cart=JSON.parse(localStorage.getItem('onel-cart2')||'[]').filter(c=>I[c.id])}catch(e){}
+const save=()=>{try{localStorage.setItem('onel-cart2',JSON.stringify(cart))}catch(e){}};
+function add(id,s){s=s||'';const l=cart.find(c=>c.id===id&&(c.s||'')===s);l?l.q++:cart.push({id,s,q:1});save();drawCart();toast(I[id].n+' '+I[id].c.split(' ·')[0]+(s?' · '+s:'')+' ajouté au panier');const b=$('#openCart');b.animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:450})}
+function drawCart(){$('#cc').textContent=cart.reduce((a,c)=>a+c.q,0);
+ $('#lines').innerHTML=cart.length?cart.map((c,i)=>{const p=I[c.id];return `<div class="ln"><img src="${p.img}.webp" alt=""><div>${esc(p.n)}<small>${esc(p.c)}${c.s?' · Taille '+esc(c.s):''} · ${fmt(p.p)}</small></div><div class="qty"><button data-q="${i}" data-d="-1" aria-label="Retirer un">−</button>${c.q}<button data-q="${i}" data-d="1" aria-label="Ajouter un">+</button></div></div>`}).join(''):'<p class="note">Votre panier est vide. Faites avancer le défilé pour trouver votre prochaine tenue.</p>';
+ const tot=cart.reduce((a,c)=>a+(I[c.id].p||0)*c.q,0);const dem=cart.some(c=>I[c.id].p==null);$('#tot').textContent=fmt(tot)+(dem?' + sur demande':'');
+ $('#checkout').href=wa('Bonjour ONEL, je souhaite commander :\n'+cart.map(c=>`- ${c.q} × ${I[c.id].n} (${I[c.id].c}${c.s?', taille '+c.s:''}) — ${fmt(I[c.id].p)}`).join('\n')+'\nSous-total : '+fmt(tot)+(dem?' + articles sur demande':'')+'\nMerci de me confirmer tailles et livraison.');}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a)add(a.dataset.add)});
+$('#lines').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const c=cart[+b.dataset.q];c.q+=+b.dataset.d;if(c.q<1)cart.splice(+b.dataset.q,1);save();drawCart()});
+const dr=$('#drawer');const open=o=>{dr.classList.toggle('open',o);dr.setAttribute('aria-hidden',!o)};
+$('#openCart').onclick=()=>open(true);$('#closeCart').onclick=()=>open(false);$('#shade').onclick=()=>open(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){open(false);closeQv();closeLb()}});
+
+/* quick view */
+const qv=$('#qv');let qid=null,qs='';
+function openQv(id){const p=I[id];qid=id;qs='';$('#qvimg').src=''+p.img+'.webp';$('#qvimg').alt=p.n+' '+p.c;$('#qvim').dataset.z=''+p.img+'.webp';$('#qvcat').textContent=p.cat;$('#qvn').textContent=p.n;$('#qvc').textContent=p.c;$('#qvp').textContent=fmt(p.p);
+ const sz=(p.sz||'').split('·').map(s=>s.trim()).filter(s=>s&&!/standard/i.test(s));
+ $('#qvsz').innerHTML=sz.length?'<div class="k" style="margin-bottom:8px">Taille</div><div class="szs">'+sz.map(s=>`<button class="sz" aria-pressed="false">${esc(s)}</button>`).join('')+'</div>':(/standard/i.test(p.sz||'')?'<div class="k">Taille standard</div>':'');
+ lens.classList.remove('on');$('#qvwa').href=wa('Bonjour ONEL, je suis intéressée par : '+p.n+' ('+p.c+'). Est-il disponible ?');qv.classList.add('open')}
+function closeQv(){qv.classList.remove('open')}
+$('#qvsz').addEventListener('click',e=>{const b=e.target.closest('.sz');if(!b)return;qs=b.textContent;[...$('#qvsz').querySelectorAll('.sz')].forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#qvadd').onclick=()=>{if($('#qvsz').querySelector('.sz')&&!qs){toast('Choisissez une taille');return}add(qid,qs);closeQv()};
+$('#qvx').onclick=closeQv;qv.addEventListener('click',e=>{if(e.target===qv)closeQv()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-add]'))return;const c=e.target.closest('.card .ph,.pc .im');if(!c)return;const id=(c.closest('.card')||c.closest('.pc')).querySelector('[data-add]').dataset.add;openQv(id)});
+
+/* film lightbox */
+const lb=$('#lb'),lbv=$('#lbv');function openLb(){lb.classList.add('open');try{lbv.currentTime=0;const p=lbv.play();p&&p.catch(()=>{})}catch(e){}}
+function closeLb(){lb.classList.remove('open');lbv.pause()}
+$('#openReel').onclick=openLb;$('#phone').onclick=openLb;$('#phone').onkeydown=e=>{if(e.key==='Enter')openLb()};$('#lbx').onclick=closeLb;lb.addEventListener('click',e=>{if(e.target===lb)closeLb()});
+
+/* videos play only when visible */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const vio=new IntersectionObserver(es=>es.forEach(en=>{const v=en.target;if(en.isIntersecting&&!reduce){if(v.preload==='none')v.preload='auto';const p=v.play();p&&p.catch(()=>{})}else v.pause()}),{threshold:.25});
+document.querySelectorAll('video[data-auto]').forEach(v=>vio.observe(v));
+
+/* reveal on scroll */
+const rio=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');rio.unobserve(en.target)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach(el=>rio.observe(el));
+document.querySelectorAll('.band h2').forEach(h=>{if(!h.closest('.rv')){h.classList.add('rv');rio.observe(h)}});
+
+/* preloader */
+const pre=$('#pre');const hide=()=>pre.classList.add('out');addEventListener('load',()=>setTimeout(hide,reduce?0:900));setTimeout(hide,3500);
+let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2200)}
+drawCart();place();
+}
+</script>
+</body>
+</html>
