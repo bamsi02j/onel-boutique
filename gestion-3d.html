@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>ONEL Gestion 3D — votre boutique en direct</title>
+<meta name="description" content="Tableau de bord 3D de la boutique ONEL : ventes, stock, salon et assistant WhatsApp, en direct.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#FAF7F2;--sand:#F1E8DC;--moka:#6E4A33;--deep:#3B2618;--gold:#C9A27A;--green:#2BB673;--red:#C8553D;--ink:#2a1d14}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#FBF7F1 0%,#EADFCF 100%);font-family:'Jost',system-ui,sans-serif;color:var(--ink)}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 18px 12px;z-index:5;pointer-events:none}
+header .brand{display:flex;align-items:center;gap:12px;pointer-events:auto}
+header .brand img{height:34px}
+header .brand .t{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:600;color:var(--moka);line-height:1}
+header .brand .t small{display:block;font-family:'Jost';font-size:10.5px;letter-spacing:2.2px;text-transform:uppercase;color:#9b7b62;font-weight:500;margin-top:4px}
+.live{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.75);backdrop-filter:blur(10px);border:1px solid rgba(110,74,51,.12);padding:8px 14px;border-radius:30px;font-size:12px;font-weight:500;color:var(--moka);pointer-events:auto}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(43,182,115,.6);animation:pulse 1.6s infinite}
+@keyframes pulse{to{box-shadow:0 0 0 10px rgba(43,182,115,0)}}
+.kpis{position:fixed;top:calc(70px + env(safe-area-inset-top));left:18px;display:flex;gap:8px;z-index:5;flex-wrap:wrap;max-width:calc(100% - 36px)}
+.kpi{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);border:1px solid rgba(110,74,51,.1);border-radius:14px;padding:8px 13px;min-width:96px}
+.kpi b{display:block;font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--moka);line-height:1.05;font-variant-numeric:tabular-nums}
+.kpi span{font-size:10.5px;color:#8d7462;letter-spacing:.3px}
+.kpi.up b{color:var(--deep)}
+#labels{position:fixed;inset:0;pointer-events:none;z-index:3}
+.lab{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;pointer-events:auto;cursor:pointer;transition:opacity .3s}
+.lab .p{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.92);border:1px solid rgba(110,74,51,.14);box-shadow:0 6px 18px rgba(59,38,24,.12);border-radius:22px;padding:5px 11px 5px 6px;font-size:11.5px;font-weight:500;color:var(--deep)}
+.lab .p em{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--moka);color:#fff;font-size:11px}
+.lab .p small{color:#8d7462;font-weight:400}
+.lab .stem{width:1.5px;height:14px;background:rgba(110,74,51,.35);margin:0 auto}
+.lab.alert .p{background:#fff3ef;border-color:rgba(200,85,61,.4);color:var(--red);animation:shake 2.4s infinite}
+.lab.alert .p em{background:var(--red)}
+@keyframes shake{0%,90%,100%{transform:none}93%{transform:translateX(-2px)}96%{transform:translateX(2px)}}
+.bubble{position:absolute;transform:translate(-50%,-100%);background:#fff;border-radius:14px 14px 14px 4px;padding:6px 10px;font-size:11px;box-shadow:0 6px 16px rgba(0,0,0,.12);color:var(--deep);pointer-events:none;max-width:200px;white-space:normal;animation:rise 3.2s ease-out forwards}
+.bubble.wa{background:#DCF8C6}
+@keyframes rise{0%{opacity:0;margin-top:10px}12%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0;margin-top:-34px}}
+nav{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;background:rgba(59,38,24,.92);backdrop-filter:blur(12px);padding:5px;border-radius:40px;z-index:6;box-shadow:0 12px 30px rgba(59,38,24,.25)}
+nav button{border:0;background:none;color:#e9dccb;font:500 12px 'Jost';padding:9px 13px;border-radius:30px;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--cream);color:var(--moka)}
+#sheet{position:fixed;right:18px;top:calc(140px + env(safe-area-inset-top));width:330px;max-height:calc(100% - 230px);overflow:auto;background:rgba(255,255,255,.95);backdrop-filter:blur(14px);border-radius:20px;border:1px solid rgba(110,74,51,.12);box-shadow:0 20px 50px rgba(59,38,24,.18);z-index:7;padding:18px 18px 14px;transform:translateX(120%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#sheet.open{transform:none}
+#sheet h3{font-family:'Cormorant Garamond',serif;font-size:25px;font-weight:600;color:var(--moka);line-height:1.1}
+#sheet .sub{font-size:12px;color:#8d7462;margin:3px 0 12px}
+#sheet .x{position:absolute;right:12px;top:12px;width:30px;height:30px;border-radius:50%;border:0;background:var(--sand);color:var(--moka);font-size:16px;cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0e7dc;font-size:13px}
+.row:last-child{border:0}
+.row b{font-weight:600;color:var(--deep);white-space:nowrap}
+.row small{display:block;color:#9b8473;font-size:11px}
+.chip{font-size:10.5px;padding:3px 8px;border-radius:20px;background:var(--sand);color:var(--moka);white-space:nowrap}
+.chip.red{background:#fde6e0;color:var(--red)}.chip.green{background:#dff5ea;color:#1d7a4d}
+.btn{display:block;width:100%;margin-top:12px;border:0;border-radius:12px;padding:11px;background:var(--moka);color:#fff;font:500 13px 'Jost';cursor:pointer}
+.bars{display:flex;align-items:flex-end;gap:6px;height:90px;margin:6px 0 4px}
+.bars div{flex:1;background:var(--gold);border-radius:5px 5px 2px 2px;position:relative}
+.bars div.t{background:var(--moka)}
+.bars div span{position:absolute;bottom:-17px;left:0;right:0;text-align:center;font-size:10px;color:#9b8473}
+#toast{position:fixed;left:50%;top:calc(140px + env(safe-area-inset-top));transform:translate(-50%,-20px);opacity:0;background:var(--deep);color:var(--cream);font-size:12.5px;padding:9px 16px;border-radius:30px;z-index:8;transition:.4s;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.foot{position:fixed;left:18px;bottom:calc(20px + env(safe-area-inset-bottom));font-size:10.5px;color:#9b8473;z-index:4;line-height:1.5}
+.foot a{color:var(--moka)}
+.hint{position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom));font-size:10.5px;color:#9b8473;z-index:4}
+#loader{position:fixed;inset:0;background:var(--cream);display:grid;place-items:center;z-index:20;transition:opacity .8s}
+#loader img{width:90px;animation:breath 1.6s ease-in-out infinite}
+@keyframes breath{50%{opacity:.4;transform:scale(.94)}}
+@media(max-width:760px){
+ header{padding-left:14px;padding-right:14px}
+ header .brand img{height:28px}header .brand .t{font-size:18px}
+ .kpis{left:14px;top:calc(62px + env(safe-area-inset-top));gap:6px}
+ .kpi{min-width:0;padding:6px 10px}.kpi b{font-size:18px}.kpi span{font-size:9.5px}
+ #sheet{left:10px;right:10px;width:auto;top:auto;bottom:calc(74px + env(safe-area-inset-bottom));max-height:52%;transform:translateY(calc(100% + 140px))}
+ nav{width:calc(100% - 20px);justify-content:space-between;overflow-x:auto}
+ nav button{padding:9px 9px;font-size:11.5px}
+ .foot,.hint{display:none}
+ .lab .p{font-size:10.5px;padding:4px 9px 4px 5px}.lab .p em{width:19px;height:19px;font-size:10px}
+ .lab .p small{display:none}
+}
+</style>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+</head>
+<body>
+<div id="loader"><img src="mono-moka.png" alt="ONEL"></div>
+<canvas id="c"></canvas>
+<div id="labels"></div>
+<header>
+ <div class="brand"><img src="mono-moka.png" alt=""><div class="t">ONEL Gestion<small>Votre boutique en 3D</small></div></div>
+ <div class="live"><i></i><span id="clock">En direct</span></div>
+</header>
+<div class="kpis">
+ <div class="kpi up"><b id="k-sales">186 500 F</b><span>Ventes du jour</span></div>
+ <div class="kpi"><b id="k-orders">9</b><span>Commandes</span></div>
+ <div class="kpi"><b id="k-rdv">7</b><span>RDV salon</span></div>
+ <div class="kpi"><b id="k-alert" style="color:var(--red)">2</b><span>Alertes stock</span></div>
+</div>
+<nav id="nav">
+ <button data-z="all" class="on">Vue d’ensemble</button>
+ <button data-z="ventes">Ventes</button>
+ <button data-z="stock">Stock</button>
+ <button data-z="salon">Salon</button>
+ <button data-z="assistant">Assistant</button>
+</nav>
+<aside id="sheet"><button class="x" aria-label="Fermer">×</button><div id="sheet-c"></div></aside>
+<div id="toast"></div>
+<div class="foot">Maquette de démonstration · données fictives<br>Conçu par <a href="https://lequipesure.com" target="_blank">L’Équipe Sûre</a> · <a href="gestion.html">version 2D</a> · <a href="index.html">la boutique</a></div>
+<div class="hint">Glissez pour tourner · pincez pour zoomer · touchez un bâtiment</div>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from './OrbitControls.js';
+import {RoundedBoxGeometry} from './RoundedBoxGeometry.js';
+
+const C={cream:0xFAF7F2,sand:0xEFE4D4,road:0xD9CBB7,moka:0x6E4A33,deep:0x3B2618,gold:0xC9A27A,mustard:0xD9A441,green:0x2BB673,red:0xC8553D,blush:0xE9C9B6,leaf:0x8FA66B,leaf2:0x6E8C55,glass:0xBFD3D6};
+const $=s=>document.querySelector(s);
+const fmt=n=>n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g,' ')+' F';
+const mobile=innerWidth<760;
+
+// ---------- renderer / scene ----------
+const canvas=$('#c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(mobile?40:32,1,.1,400);
+const controls=new OrbitControls(camera,canvas);
+controls.enableDamping=true;controls.dampingFactor=.08;controls.enablePan=false;
+controls.minDistance=14;controls.maxDistance=mobile?115:62;controls.minPolarAngle=.35;controls.maxPolarAngle=1.18;
+controls.autoRotate=true;controls.autoRotateSpeed=.35;
+
+scene.add(new THREE.HemisphereLight(0xfff6ea,0xcbb79f,1.35));
+const sun=new THREE.DirectionalLight(0xfff1de,2.3);
+sun.position.set(18,30,14);sun.castShadow=true;
+sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);
+Object.assign(sun.shadow.camera,{left:-26,right:26,top:26,bottom:-26,near:1,far:80});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;
+scene.add(sun);
+
+const mats={};
+const M=(c,o={})=>{const k=c+JSON.stringify(o);return mats[k]||(mats[k]=new THREE.MeshStandardMaterial({color:c,roughness:.82,metalness:0,...o}))};
+function box(w,h,d,c,x,y,z,r=.12,o){const m=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,3,Math.min(r,w/2-.01,h/2-.01,d/2-.01)),o||M(c));m.position.set(x,y+h/2,z);m.castShadow=m.receiveShadow=true;return m}
+function cyl(rt,rb,h,c,x,y,z,seg=32,o){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),o||M(c));m.position.set(x,y+h/2,z);m.castShadow=m.receiveShadow=true;return m}
+function signTex(txt,bg='#6E4A33',fg='#FAF7F2',w=512,h=128,font='600 72px "Cormorant Garamond",serif'){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font=font;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,h/2+4);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
+function sign(txt,w,h,x,y,z,ry=0,bg,fg){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:signTex(txt,bg,fg),roughness:.6}));m.position.set(x,y,z);m.rotation.y=ry;return m}
+function arch(w,h,c,emissive){ // arched window shape
+ const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(-w/2,h-w/2);s.absarc(0,h-w/2,w/2,Math.PI,0,true);s.lineTo(w/2,0);s.lineTo(-w/2,0);
+ return new THREE.Mesh(new THREE.ShapeGeometry(s,16),new THREE.MeshStandardMaterial({color:c,emissive:emissive||0x000000,emissiveIntensity:.35,roughness:.3}))}
+const city=new THREE.Group();scene.add(city);
+
+// ---------- island ----------
+const R=21;
+const base=cyl(R+.6,R+.2,1.6,C.moka,0,-1.6,0,96);city.add(base);
+const top=cyl(R,R,.25,C.sand,0,0,0,96);top.receiveShadow=true;top.castShadow=false;city.add(top);
+const Y=.25;
+// roads: ring + cross
+const roadM=M(C.road,{roughness:.95});
+const ring=new THREE.Mesh(new THREE.RingGeometry(13.6,15.4,96),roadM);ring.rotation.x=-Math.PI/2;ring.position.y=Y+.01;ring.receiveShadow=true;city.add(ring);
+for(const [w,d] of [[2,30],[30,2]]){const r=new THREE.Mesh(new THREE.PlaneGeometry(w,d),roadM);r.rotation.x=-Math.PI/2;r.position.y=Y+.012;r.receiveShadow=true;city.add(r)}
+// dashed lines on ring
+const dashM=new THREE.MeshBasicMaterial({color:0xfaf3e8});
+for(let i=0;i<48;i++){const a=i/48*Math.PI*2;const d=new THREE.Mesh(new THREE.PlaneGeometry(.12,.55),dashM);d.rotation.x=-Math.PI/2;d.rotation.z=-a;d.position.set(Math.cos(a)*14.5,Y+.02,Math.sin(a)*14.5);city.add(d)}
+// plaza
+const plaza=cyl(5.2,5.2,.08,0xF6EEE2,0,Y,0,64);plaza.castShadow=false;city.add(plaza);
+
+// trees
+function tree(x,z,s=1){const g=new THREE.Group();g.add(cyl(.09*s,.12*s,.7*s,C.moka,0,0,0,8));const f=new THREE.Mesh(new THREE.IcosahedronGeometry(.6*s,1),M(Math.random()<.5?C.leaf:C.leaf2,{flatShading:true}));f.position.y=1.05*s;f.castShadow=true;g.add(f);g.position.set(x,Y,z);city.add(g);return g}
+function palm(x,z){const g=new THREE.Group();const t=cyl(.08,.13,2.2,0x9c7a5b,0,0,0,8);t.rotation.z=.08;g.add(t);for(let i=0;i<6;i++){const l=new THREE.Mesh(new THREE.ConeGeometry(.22,1.6,4),M(C.leaf2,{flatShading:true}));l.position.set(0,2.2,0);l.rotation.z=1.15;l.rotation.y=i/6*Math.PI*2;l.geometry.translate(0,.8,0);l.castShadow=true;g.add(l)}g.position.set(x,Y,z);city.add(g)}
+for(let i=0;i<30;i++){const a=i/30*Math.PI*2+.1;const r=19.4+Math.sin(i*3.1)*.6;const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<4.2||Math.abs(z)<4.2)continue;(i%3?tree:palm)(x,z,.9+((i*7)%5)/10)}
+
+// ---------- districts ----------
+const zones={};
+function zone(key,x,z,group){group.position.set(x,Y,z);city.add(group);zones[key]={g:group,x,z};group.traverse(o=>o.userData.zone=key);return group}
+
+// HQ — Maison ONEL (centre)
+{const g=new THREE.Group();
+ g.add(box(4.2,1.2,4.2,C.cream,0,0,0,.2));
+ g.add(box(3.4,3.6,3.4,C.cream,0,1.2,0,.25));
+ g.add(box(3.6,.18,3.6,C.gold,0,4.8,0,.06,M(C.gold,{metalness:.6,roughness:.35})));
+ g.add(box(2.2,1.3,2.2,C.cream,0,4.98,0,.2));
+ for(const [ry,px,pz] of [[0,0,1.71],[Math.PI/2,1.71,0],[Math.PI,0,-1.71],[-Math.PI/2,-1.71,0]]){
+  for(let k=-1;k<=1;k++){const a=arch(.62,1.5,0xF6E3C6,0xffc98a);a.position.set(px+(ry%Math.PI===0?k*.95:0),1.75,pz+(ry%Math.PI!==0?k*.95:0));a.rotation.y=ry;g.add(a)}
+  const s=sign('ONEL',1.8,.45,px*1.005,4.4,pz*1.005,ry,'#6E4A33','#F1D9B3');g.add(s)}
+ const orb=new THREE.Mesh(new THREE.SphereGeometry(.45,32,16),new THREE.MeshStandardMaterial({color:C.gold,metalness:.8,roughness:.25,emissive:0x7a5530,emissiveIntensity:.4}));orb.position.y=6.85;orb.castShadow=true;g.add(orb);zones.hqOrb=orb;
+ zone('ventes',0,0,g)}
+
+// MODE — boutique (nord-ouest)
+{const g=new THREE.Group();
+ g.add(box(5.4,.3,4,C.cream,0,0,0,.1));
+ g.add(box(5,3.2,3.4,0xF4ECE1,0,.3,0,.2));
+ g.add(box(5.3,.35,3.7,C.moka,0,3.5,0,.12));
+ for(let k=-1;k<=1;k++){const a=arch(1.1,2.3,0xF3E2CC,0xffd8a8);a.position.set(k*1.5,.45,1.71);g.add(a)}
+ g.add(sign('MODE',2,.5,0,3.68,1.86,0));
+ // awning stripes
+ for(let k=0;k<8;k++)g.add(box(.6,.08,.9,k%2?C.cream:C.gold,-2.1+k*.6,2.95,2.05,.03));
+ // gold mannequin
+ const mq=new THREE.Group();const gm=M(C.gold,{metalness:.7,roughness:.3});
+ mq.add(cyl(.04,.04,.9,C.gold,0,0,0,8,gm));const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.55,6,12),gm);torso.position.y=1.25;torso.castShadow=true;mq.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),gm);head.position.y=1.82;mq.add(head);mq.add(cyl(.3,.3,.05,C.moka,0,0,0));
+ mq.position.set(2.9,.3,2.4);g.add(mq);zones.mannequin=mq;
+ zone('mode',-6.8,-6.8,g)}
+
+// BEAUTÉ — cosmétiques (nord-est) : pots & flacon géant
+{const g=new THREE.Group();
+ g.add(cyl(2.4,2.5,.3,C.cream,0,0,0,48));
+ g.add(cyl(1.9,1.9,2.6,C.blush,0,.3,0,48));
+ g.add(cyl(2,2,.3,C.moka,0,2.9,0,48));
+ g.add(cyl(1.75,1.75,.9,0xF6E6DA,0,3.2,0,48));
+ const cap=cyl(1.1,1.1,.55,C.gold,0,4.1,0,48,M(C.gold,{metalness:.6,roughness:.3}));g.add(cap);
+ const b=sign('BEAUTÉ',1.9,.48,0,1.9,1.93,0,'#FAF7F2','#6E4A33');g.add(b);
+ // flacon
+ const fl=new THREE.Group();fl.add(box(.7,1.6,.7,0xF3D9C9,0,0,0,.2,new THREE.MeshPhysicalMaterial({color:0xF3D9C9,roughness:.15,transmission:.3,thickness:.5})));fl.add(cyl(.18,.18,.4,C.gold,0,1.6,0,16));fl.position.set(2.6,.3,1.2);g.add(fl);
+ g.add(cyl(.35,.35,.5,0xFAF7F2,2.4,.3,-.6,24));g.add(cyl(.36,.36,.14,C.gold,2.4,.8,-.6,24));
+ zone('beaute',6.8,-6.8,g)}
+
+// SALON — coiffure & onglerie (sud-ouest)
+{const g=new THREE.Group();
+ g.add(box(5.6,.3,4.2,C.cream,0,0,0,.1));
+ g.add(box(5.2,2.6,3.6,0xF2E7D8,0,.3,-.2,.2));
+ g.add(box(5.6,.3,4,C.moka,0,2.9,-.2,.12));
+ // glass front open showing chairs
+ const glass=new THREE.Mesh(new THREE.PlaneGeometry(4.6,2.1),new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.05,transmission:.85,thickness:.1,transparent:true,opacity:.35}));glass.position.set(0,1.4,1.62);g.add(glass);
+ for(let k=0;k<3;k++){const x=-1.6+k*1.6;
+  const ch=new THREE.Group();ch.add(box(.7,.45,.6,C.mustard,0,0,0,.12));ch.add(box(.7,.75,.15,C.mustard,0,.45,-.25,.07));ch.position.set(x,.3,.6);g.add(ch);
+  const mir=new THREE.Mesh(new THREE.CircleGeometry(.5,32),new THREE.MeshStandardMaterial({color:0xdde6e6,metalness:.9,roughness:.1}));mir.scale.y=1.5;mir.position.set(x,1.65,-1.98);g.add(mir);
+  const fr=new THREE.Mesh(new THREE.TorusGeometry(.5,.06,8,40),M(0x7a5238));fr.scale.y=1.5;fr.position.copy(mir.position);g.add(fr)}
+ g.add(sign('SALON',2,.48,0,3.05,1.82,0));
+ zone('salon',-6.8,6.8,g)}
+
+// STOCK — entrepôt (sud-est) avec piles de cartons = stock par article
+const stockItems=[
+ ['Robe Azora noire','Taille L',6,6],['Ensemble Amaya marron','Taille M',1,4],['Robe Oryne sable','Taille M',0,2],
+ ['Sac Lina moka','Taille unique',2,2],['Sérum éclat','30 ml',9,6],['Huile capillaire','100 ml',4,6]];
+const stacks=[];
+{const g=new THREE.Group();
+ g.add(box(6,.3,4.6,C.cream,0,0,0,.1));
+ g.add(box(3,2.4,3.6,0xEDE2D2,-1.3,.3,-.2,.15));
+ const roof=new THREE.Mesh(new THREE.CylinderGeometry(1.9,1.9,3.7,24,1,false,0,Math.PI),M(C.moka));roof.rotation.z=Math.PI/2;roof.rotation.y=Math.PI/2;roof.scale.set(1,1,.42);roof.position.set(-1.3,2.7,-.2);roof.castShadow=true;g.add(roof);
+ g.add(box(1.8,1.6,.1,0xb9a48c,-1.3,.3,1.62,.03));
+ g.add(sign('STOCK',1.8,.45,-1.3,2.3,1.62,0));
+ stockItems.forEach(([n,,q,min],i)=>{const sx=1.1+(i%2)*1.1,sz=-1.4+Math.floor(i/2)*1.25;const s=new THREE.Group();s.position.set(sx,.3,sz);
+  const cnt=Math.max(q,0);for(let k=0;k<Math.min(cnt,9);k++){const c=box(.7,.32,.7,k%2?0xC9A27A:0xB98F66,0,k*.34,0,.05);c.rotation.y=(k%3-1)*.06;s.add(c)}
+  if(q<min){const ring=new THREE.Mesh(new THREE.RingGeometry(.5,.62,32),new THREE.MeshBasicMaterial({color:C.red,transparent:true,opacity:.8,side:2}));ring.rotation.x=-Math.PI/2;ring.position.y=.02;s.add(ring);s.userData.alert=ring}
+  g.add(s);stacks.push(s)});
+ zone('stock',6.8,6.8,g)}
+
+// FINANCES — avenue de tours = ventes des 7 derniers jours (ouest)
+const days=[['Lun',142],['Mar',118],['Mer',165],['Jeu',151],['Ven',203],['Sam',248],['Auj.',186.5]];
+const towers=[];
+{const g=new THREE.Group();
+ days.forEach(([d,v],i)=>{const h=v/40;const isT=i===6;
+  const t=box(.75,h,.75,isT?C.moka:0xE6D5BE,0,0,(i-3)*1.05,.08);g.add(t);
+  const cap=box(.82,.12,.82,C.gold,0,h,(i-3)*1.05,.04,M(C.gold,{metalness:.6,roughness:.35}));g.add(cap);
+  // windows
+  if(h>2)for(let k=.5;k<h-.4;k+=.55){const w=new THREE.Mesh(new THREE.PlaneGeometry(.45,.18),new THREE.MeshStandardMaterial({color:isT?0xF1D9B3:0xffffff,emissive:isT?0xffc98a:0x000000,emissiveIntensity:.4}));w.position.set(.38,k,(i-3)*1.05);w.rotation.y=Math.PI/2;g.add(w)}
+  towers.push({t,cap,h,isT})});
+ g.add(box(1.4,.2,8,C.cream,0,0,0,.08));g.children.at(-1).position.y=-.05;
+ zone('finances',-18,0,g)}
+
+// ASSISTANT WhatsApp — tour antenne (est)
+{const g=new THREE.Group();
+ g.add(cyl(1.3,1.5,.4,C.cream,0,0,0,32));
+ g.add(cyl(.55,.85,4.2,0xF4ECE1,0,.4,0,24));
+ g.add(cyl(.9,.9,.25,C.moka,0,4.6,0,24));
+ g.add(cyl(.05,.08,2,C.deep,0,4.85,0,8));
+ const tip=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),new THREE.MeshStandardMaterial({color:C.green,emissive:C.green,emissiveIntensity:.9}));tip.position.y=6.95;g.add(tip);
+ const waves=[];for(let k=0;k<3;k++){const w=new THREE.Mesh(new THREE.TorusGeometry(.5,.04,8,48),new THREE.MeshBasicMaterial({color:C.green,transparent:true}));w.position.y=6.95;w.rotation.x=Math.PI/2;g.add(w);waves.push(w)}
+ zones.waves=waves;
+ // telephone booth-ish receptionist kiosk
+ const k=new THREE.Group();k.add(box(1,1.5,1,C.cream,0,0,0,.15));k.add(box(1.1,.2,1.1,C.moka,0,1.5,0,.06));const scr=new THREE.Mesh(new THREE.PlaneGeometry(.55,.75),new THREE.MeshStandardMaterial({color:0xDCF8C6,emissive:0x7fdc9f,emissiveIntensity:.35}));scr.position.set(0,.85,.51);k.add(scr);k.position.set(1.6,.4,.9);g.add(k);
+ zone('assistant',18,0,g)}
+
+// AGENDA — tour horloge (nord)
+let hands;
+{const g=new THREE.Group();
+ g.add(box(2.4,.3,2.4,C.cream,0,0,0,.1));
+ g.add(box(1.8,4.6,1.8,0xF4ECE1,0,.3,0,.15));
+ const roof=new THREE.Mesh(new THREE.ConeGeometry(1.45,1.5,4),M(C.moka));roof.rotation.y=Math.PI/4;roof.position.y=5.65;roof.castShadow=true;g.add(roof);
+ const face=new THREE.Mesh(new THREE.CircleGeometry(.62,40),M(0xFFFFFF,{roughness:.4}));face.position.set(0,3.9,.91);g.add(face);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.62,.06,8,40),M(C.gold,{metalness:.6,roughness:.3}));rim.position.copy(face.position);g.add(rim);
+ const hm=M(C.deep);const h1=new THREE.Mesh(new THREE.BoxGeometry(.05,.38,.02),hm);h1.geometry.translate(0,.17,0);const h2=new THREE.Mesh(new THREE.BoxGeometry(.04,.52,.02),hm);h2.geometry.translate(0,.24,0);
+ h1.position.set(0,3.9,.93);h2.position.set(0,3.9,.94);g.add(h1,h2);hands=[h1,h2];
+ for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const d=new THREE.Mesh(new THREE.CircleGeometry(.035,8),hm);d.position.set(Math.sin(a)*.5,3.9+Math.cos(a)*.5,.925);g.add(d)}
+ g.add(sign('AGENDA',1.5,.38,0,1.3,.91,0));
+ zone('agenda',0,-18,g)}
+
+// LIVRAISON — dépôt scooters (sud)
+{const g=new THREE.Group();g.add(box(3.6,.3,2.4,C.cream,0,0,0,.1));g.add(box(3.2,1.8,1.6,0xEDE2D2,0,.3,-.3,.12));g.add(box(3.5,.2,2,C.gold,0,2.1,-.1,.05));g.add(sign('LIVRAISONS',2.2,.42,0,1.55,.52,0));zone('livraisons',0,18,g)}
+
+// little people (clientes) walking on the plaza
+const people=[];
+const skin=[0x5b3a26,0x6e4630,0x4a2e1f,0x7b5137];const outfit=[0xC9A27A,0x6E4A33,0xE9C9B6,0xD9A441,0xC8553D,0xFAF7F2];
+for(let i=0;i<14;i++){const p=new THREE.Group();const b=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.32,4,8),M(outfit[i%6]));b.position.y=.38;b.castShadow=true;p.add(b);const h=new THREE.Mesh(new THREE.SphereGeometry(.12,12,8),M(skin[i%4]));h.position.y=.78;h.castShadow=true;p.add(h);p.userData={a:Math.random()*6.28,r:3.6+Math.random()*1.2,s:(.12+Math.random()*.12)*(i%2?1:-1)};p.position.y=Y;city.add(p);people.push(p)}
+
+// scooters on the ring road
+const scooters=[];
+function scooter(color=C.moka){const s=new THREE.Group();s.add(box(.75,.32,.32,color,0,.12,0,.1));s.add(box(.36,.36,.36,C.gold,-.22,.42,0,.06));const rider=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.25,4,8),M(C.deep));rider.position.set(.1,.62,0);rider.castShadow=true;s.add(rider);const hel=new THREE.Mesh(new THREE.SphereGeometry(.12,12,8),M(0xFAF7F2));hel.position.set(.1,.92,0);s.add(hel);
+ for(const x of[-.28,.28]){const w=new THREE.Mesh(new THREE.TorusGeometry(.1,.04,6,16),M(0x222222));w.position.set(x,.1,0);s.add(w)}s.position.y=Y;city.add(s);return s}
+for(let i=0;i<3;i++){const s=scooter();s.userData={a:i*2.1,sp:.18+i*.03,lane:15-(i%2)*1};scooters.push(s)}
+const deliveries=[];
+
+// ---------- labels ----------
+const labels=[];
+function addLabel(zoneKey,y,icon,title,sub,cls=''){const el=document.createElement('div');el.className='lab '+cls;el.innerHTML=`<div class="p"><em>${icon}</em><span>${title} <small>${sub||''}</small></span></div><div class="stem"></div>`;el.onclick=()=>focus(zoneKey);$('#labels').appendChild(el);const z=zones[zoneKey];const o={el,pos:new THREE.Vector3(z.x,y,z.z),zone:zoneKey};labels.push(o);return o}
+const L={
+ ventes:addLabel('ventes',9.6,'O','Maison ONEL','<b id="l-sales">186 500 F</b> aujourd’hui'),
+ mode:addLabel('mode',4.6,'M','Mode','14 ventes cette semaine'),
+ beaute:addLabel('beaute',5.3,'B','Beauté','Sérum éclat en tête'),
+ salon:addLabel('salon',3.9,'S','Salon','<span id="l-rdv">7</span> RDV aujourd’hui'),
+ stock:addLabel('stock',3.6,'!','2 alertes stock','Robe Oryne · Ensemble Amaya','alert'),
+ finances:addLabel('finances',8.2,'€','Finances','+18 % vs semaine passée'),
+ assistant:addLabel('assistant',7.7,'W','Assistant WhatsApp','<span id="l-wa">23</span> réponses'),
+ agenda:addLabel('agenda',6.8,'◷','Agenda','prochain : 11 h 00'),
+ livraisons:addLabel('livraisons',2.9,'→','Livraisons','<span id="l-liv">3</span> en route')};
+L.finances.el.querySelector('em').textContent='F';
+
+// ---------- data / panels ----------
+let sales=186500,orders=9,rdv=7,wa=23,liv=3;
+const orderFeed=[['Sac Lina moka',38000,'site'],['Sérum éclat',12000,'WhatsApp'],['Robe Azora noire, taille L',45000,'site'],['Huile capillaire',7000,'boutique'],['Ensemble Amaya kaki, taille S',40000,'WhatsApp'],['Beurre de karité',3000,'boutique']];
+const recent=[['9:12','Robe Azora noire, taille L',45000,'site'],['9:40','Sac Lina moka',38000,'assistant WhatsApp'],['10:05','Sérum éclat ×2',24000,'boutique'],['10:31','Pose gel — acompte',12000,'salon']];
+const appts=[['11:00','Tresses box braids','Aïcha K. · 3 h','Confirmé'],['13:00','Pose gel','Nadia S. · 1 h','Acompte reçu'],['14:30','Pose gel + nail art','Fatou B. · 1 h 30','Confirmé'],['16:00','Tresses nattes collées','Mariam T. · 2 h','Rappel envoyé']];
+const convs=[['Awa','« La robe Azora existe en M ? »','Répondu en 4 s'],['Prisca','« Livraison à Cocody combien ? »','Répondu : 1 500 F'],['Mme Koffi','« Je veux un RDV tresses samedi »','RDV pris 10 h'],['Inès','« Vous faites les retouches ? »','Transmis à vous']];
+const panels={
+ all:()=>`<h3>Votre journée</h3><div class="sub">Tout ONEL d’un coup d’œil, mis à jour en direct</div>
+  <div class="row"><span>Ventes du jour<small>site, boutique et WhatsApp</small></span><b>${fmt(sales)}</b></div>
+  <div class="row"><span>Commandes</span><b>${orders}</b></div>
+  <div class="row"><span>Rendez-vous salon</span><b>${rdv}</b></div>
+  <div class="row"><span>Messages traités par l’assistant</span><b>${wa}</b></div>
+  <div class="row"><span>Alertes stock</span><span class="chip red">2 à commander</span></div>
+  <button class="btn" data-go="stock">Voir les alertes</button>`,
+ ventes:()=>`<h3>Ventes</h3><div class="sub">Cette semaine · +18 % par rapport à la précédente</div>
+  <div class="bars">${days.map(([d,v],i)=>`<div class="${i==6?'t':''}" style="height:${v/2.5}%"><span>${d}</span></div>`).join('')}</div><div style="height:16px"></div>
+  ${recent.map(([h,n,p,c])=>`<div class="row"><span>${n}<small>${h} · ${c}</small></span><b>${fmt(p)}</b></div>`).join('')}
+  <div class="row"><span>Meilleures ventes<small>Ensemble Amaya · Sérum éclat · Robe Azora</small></span><span class="chip">semaine</span></div>`,
+ mode:()=>panels.ventes(),beaute:()=>panels.ventes(),finances:()=>`<h3>Finances</h3><div class="sub">Décembre, au jour d’aujourd’hui</div>
+  <div class="row"><span>Chiffre d’affaires</span><b>3 412 000 F</b></div><div class="row"><span>Dépenses<small>achats, loyer, salaires</small></span><b>1 980 000 F</b></div>
+  <div class="row"><span>Bénéfice estimé</span><b style="color:#1d7a4d">1 432 000 F</b></div>
+  <div class="row"><span>Mode</span><span class="chip">58 %</span></div><div class="row"><span>Beauté</span><span class="chip">24 %</span></div><div class="row"><span>Salon</span><span class="chip">18 %</span></div>`,
+ stock:()=>`<h3>Stock</h3><div class="sub">Chaque pile de cartons = le stock d’un article</div>
+  ${stockItems.map(([n,t,q,m])=>`<div class="row"><span>${n}<small>${t} · minimum ${m}</small></span><span class="chip ${q<m?'red':'green'}">${q===0?'Rupture':q+' restant'+(q>1?'s':'')}</span></div>`).join('')}
+  <button class="btn" id="reorder">Commander les articles en alerte</button>`,
+ salon:()=>`<h3>Salon · aujourd’hui</h3><div class="sub">Réservés en ligne, rappels WhatsApp automatiques</div>
+  ${appts.map(([h,s,c,st])=>`<div class="row"><span>${h} · ${s}<small>${c}</small></span><span class="chip ${st=='Acompte reçu'?'green':''}">${st}</span></div>`).join('')}`,
+ agenda:()=>panels.salon(),
+ assistant:()=>`<h3>Assistant WhatsApp</h3><div class="sub">Il répond 24 h sur 24 et vous passe la main si besoin</div>
+  ${convs.map(([n,q,r])=>`<div class="row"><span>${n}<small>${q}</small></span><span class="chip ${r.startsWith('Transmis')?'':'green'}">${r}</span></div>`).join('')}
+  <div class="row"><span>Réceptionniste vocale<small>3 appels pris pendant que vous étiez occupée</small></span><span class="chip">résumé envoyé</span></div>`,
+ livraisons:()=>`<h3>Livraisons</h3><div class="sub">Suivies jusqu’à la porte de la cliente</div>
+  <div class="row"><span>Robe Azora noire<small>Cocody · livreur Koné</small></span><span class="chip">en route</span></div>
+  <div class="row"><span>Sac Lina moka<small>Riviera 3 · livreur Yao</small></span><span class="chip">en route</span></div>
+  <div class="row"><span>Sérum éclat ×2<small>Angré · livreur Koné</small></span><span class="chip green">livré</span></div>`};
+const sheet=$('#sheet');
+function openSheet(k){$('#sheet-c').innerHTML=(panels[k]||panels.all)();sheet.classList.add('open');const b=$('#sheet-c [data-go]');if(b)b.onclick=()=>focus(b.dataset.go);const r=$('#reorder');if(r)r.onclick=()=>{toast('Bon de commande envoyé au fournisseur sur WhatsApp');r.textContent='Commande envoyée ✓';r.disabled=true}}
+$('#sheet .x').onclick=()=>{sheet.classList.remove('open');focus('all',false)};
+
+// ---------- camera moves ----------
+const views={all:null,ventes:'finances',stock:'stock',salon:'salon',assistant:'assistant'};
+let fly=null;
+const homePos=new THREE.Vector3(32,32,38).multiplyScalar(mobile?2.25:1),homeT=new THREE.Vector3(0,1.5,0);
+function focus(k,open=true){
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.z===k||(views[b.dataset.z]===k)));
+ controls.autoRotate=k==='all';
+ let tgt,pos;
+ if(k==='all'||!zones[k]){tgt=homeT.clone();pos=homePos.clone()}
+ else{const z=zones[k];tgt=new THREE.Vector3(z.x,2,z.z);const dir=new THREE.Vector3(z.x,0,z.z);if(dir.length()<1)dir.set(1,0,1);dir.normalize();pos=tgt.clone().add(dir.multiplyScalar(mobile?21:12)).add(new THREE.Vector3(mobile?6:5,mobile?20:11,mobile?6:5));if(mobile)tgt.y=-7}
+ fly={s:performance.now(),p0:camera.position.clone(),t0:controls.target.clone(),p1:pos,t1:tgt};
+ if(open)openSheet(k);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>focus(views[b.dataset.z]||b.dataset.z));
+
+// click on buildings
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
+canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];controls.autoRotate=false});
+canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;mv.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mv,camera);const h=ray.intersectObjects(city.children,true).find(i=>i.object.userData.zone);if(h)focus(h.object.userData.zone)});
+
+// ---------- live events ----------
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2800)}
+function bubble(zoneKey,y,text,wa){const z=zones[zoneKey];const el=document.createElement('div');el.className='bubble'+(wa?' wa':'');el.textContent=text;$('#labels').appendChild(el);const o={el,pos:new THREE.Vector3(z.x,y,z.z),bubble:true};labels.push(o);setTimeout(()=>{el.remove();labels.splice(labels.indexOf(o),1)},3200)}
+function bump(id,txt){const e=document.getElementById(id);if(!e)return;e.textContent=txt;e.animate([{transform:'scale(1.15)'},{transform:'none'}],{duration:500})}
+let ev=0;
+function event(){
+ const kind=ev++%4;
+ if(kind===0||kind===2){const [n,p,c]=orderFeed[(ev>>1)%orderFeed.length];sales+=p;orders++;bump('k-sales',fmt(sales));bump('k-orders',orders);const ls=document.getElementById('l-sales');if(ls)ls.textContent=fmt(sales);
+  toast(`Nouvelle commande · ${n} · ${fmt(p)} (${c})`);bubble('ventes',9.2,`+ ${fmt(p)}`);
+  const t=towers[6];t.target=(t.target||t.h)+p/40000;
+  if(c!=='boutique'){const s=scooter(C.gold);s.userData={from:0,t:0};deliveries.push(s);liv++;bump('l-liv',liv)}
+  if(c==='WhatsApp')bubble('assistant',8.6,'Commande prise : '+n,true)}
+ else if(kind===1){wa++;bump('l-wa',wa);const q=convs[(ev>>2)%convs.length];bubble('assistant',8.6,q[1].replace(/[«»]/g,'').trim(),true);setTimeout(()=>bubble('assistant',8.6,'✓ '+q[2],true),1500)}
+ else{rdv++;bump('k-rdv',rdv);bump('l-rdv',rdv);toast('Nouveau rendez-vous · Pose gel · samedi 10 h · acompte reçu');bubble('salon',4.9,'Nouveau RDV réservé en ligne')}
+}
+setInterval(event,5200);setTimeout(event,2200);
+
+// ---------- loop ----------
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+camera.position.copy(homePos).multiplyScalar(1.5);controls.target.copy(homeT);
+fly={s:performance.now(),p0:camera.position.clone(),t0:homeT.clone(),p1:homePos.clone(),t1:homeT.clone()};
+const v=new THREE.Vector3();
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+let T=0,last=performance.now();
+window.__setT=null;
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
+ if(fly){fly.t=Math.min(1,(now-fly.s)/1400);const e=ease(fly.t);camera.position.lerpVectors(fly.p0,fly.p1,e);controls.target.lerpVectors(fly.t0,fly.t1,e);if(fly.t>=1)fly=null}
+ controls.update();
+ // animations
+ zones.hqOrb.position.y=6.85+Math.sin(T*1.6)*.12;zones.hqOrb.rotation.y+=dt;
+ zones.mannequin.rotation.y+=dt*.6;
+ zones.waves.forEach((w,i)=>{const p=((T*.55+i/3)%1);w.scale.setScalar(1+p*3);w.material.opacity=1-p});
+ const d=new Date();hands[0].rotation.z=-((d.getHours()%12)+d.getMinutes()/60)/12*Math.PI*2;hands[1].rotation.z=-(d.getMinutes()+d.getSeconds()/60)/60*Math.PI*2;
+ stacks.forEach(s=>{if(s.userData.alert){const p=(T*1.2)%1;s.userData.alert.scale.setScalar(1+p*.8);s.userData.alert.material.opacity=.9*(1-p)}});
+ const tw=towers[6];if(tw.target&&tw.h<tw.target){tw.h=Math.min(tw.target,tw.h+dt*1.2);tw.t.scale.y=tw.h/(186.5/40);tw.t.position.y=tw.h/2;tw.cap.position.y=tw.h+.06}
+ people.forEach(p=>{const u=p.userData;u.a+=u.s*dt;p.position.x=Math.cos(u.a)*u.r;p.position.z=Math.sin(u.a)*u.r;p.rotation.y=-u.a+(u.s>0?0:Math.PI);p.children[0].position.y=.38+Math.abs(Math.sin(T*8+u.r))*.04});
+ scooters.forEach(s=>{const u=s.userData;u.a+=u.sp*dt;s.position.x=Math.cos(u.a)*u.lane;s.position.z=Math.sin(u.a)*u.lane;s.rotation.y=-u.a-Math.PI/2});
+ for(let i=deliveries.length-1;i>=0;i--){const s=deliveries[i],u=s.userData;u.t+=dt/5;
+  if(u.t<.35){const k=u.t/.35;s.position.set(.5,Y,4+k*(14.5-4));s.rotation.y=-Math.PI/2}
+  else if(u.t<1){const k=(u.t-.35)/.65;const a=Math.PI/2+k*Math.PI*1.2;s.position.set(Math.cos(a)*14.5,Y,Math.sin(a)*14.5);s.rotation.y=-a-Math.PI/2}
+  else{city.remove(s);deliveries.splice(i,1);liv=Math.max(3,liv-1);bump('l-liv',liv)}}
+ renderer.render(scene,camera);
+ // project labels
+ const w=innerWidth,h=innerHeight;
+ for(const l of labels){v.copy(l.pos).project(camera);const sy=(-v.y*.5+.5)*h;const vis=v.z<1&&Math.abs(v.x)<(mobile?.8:1.05)&&sy>(mobile?150:140)&&sy<h-60;l.el.style.display=vis?'':'none';if(vis){l.el.style.left=(v.x*.5+.5)*w+'px';l.el.style.top=(-v.y*.5+.5)*h+'px';l.el.style.zIndex=Math.round((1-v.z)*1e4)}}
+ const t=new Date();$('#clock').textContent='En direct · '+t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+setTimeout(()=>{const l=$('#loader');l.style.opacity=0;setTimeout(()=>l.remove(),900)},500);
+window.ONEL3D={focus,event};
+</script>
+</body>
+</html>
