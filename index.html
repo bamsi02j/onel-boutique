@@ -416,8 +416,13 @@ $('#openReel').onclick=openLb;$('#phone').onclick=openLb;$('#phone').onkeydown=e
 
 /* videos play only when visible */
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const vio=new IntersectionObserver(es=>es.forEach(en=>{const v=en.target;if(en.isIntersecting&&!reduce){if(v.preload==='none')v.preload='auto';const p=v.play();p&&p.catch(()=>{})}else v.pause()}),{threshold:.25});
-document.querySelectorAll('video[data-auto]').forEach(v=>vio.observe(v));
+const AV=[...document.querySelectorAll('video[data-auto]')];const vis=new Set();
+const tryPlay=v=>{v.muted=true;v.defaultMuted=true;v.playsInline=true;if(v.preload==='none'){v.preload='auto';v.load()}const p=v.play();p&&p.catch(()=>{})};
+AV.forEach(v=>{v.muted=true;v.setAttribute('muted','');v.setAttribute('autoplay','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.addEventListener('canplay',()=>{if(vis.has(v)&&v.paused)tryPlay(v)})});
+const vio=new IntersectionObserver(es=>es.forEach(en=>{const v=en.target;if(en.isIntersecting){vis.add(v);tryPlay(v)}else{vis.delete(v);v.pause()}}),{threshold:.2});
+AV.forEach(v=>vio.observe(v));
+const kick=()=>vis.forEach(v=>{if(v.paused)tryPlay(v)});['touchstart','touchend','click','scroll','keydown'].forEach(e=>addEventListener(e,kick,{passive:true}));
+setInterval(kick,2000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
 
 /* reveal on scroll */
 const rio=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');rio.unobserve(en.target)}}),{threshold:.15});
