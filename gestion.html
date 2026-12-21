@@ -45,10 +45,30 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .tabs button[aria-current=true]{color:var(--moka);font-weight:500}
 .tabs em{position:absolute;top:2px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;background:var(--bad);color:#fff;font:600 10px/17px Jost;font-style:normal;text-align:center;padding:0 4px}
 @media(max-width:900px){.stage{grid-template-columns:1fr;padding:0;gap:0}.side{display:none}.phone{width:100%;height:100vh;height:100dvh;min-height:0;border-radius:0;padding:0;box-shadow:none;background:none}.screen{border-radius:0}.status{display:none}}
+
+.brandrow{display:flex;align-items:center;gap:10px;color:var(--moka);margin:0 0 18px}
+.modes{display:inline-flex;align-self:flex-start;background:var(--card);border:1px solid var(--line);border-radius:30px;padding:4px;margin:0 0 22px;gap:2px}
+.modes button{padding:8px 16px;border-radius:24px;font-size:14px;color:var(--soft);display:flex;align-items:center;gap:7px}
+.modes button[aria-pressed=true]{background:var(--moka);color:#fff}
+.city{display:none}
+body.m3d .stage{max-width:1680px;padding:24px max(2vw,16px);gap:clamp(20px,2.4vw,40px)}
+body.m3d .side{display:flex;flex-direction:column;height:min(820px,calc(100vh - 48px));min-height:640px}
+body.m3d .side>:not(.modes):not(.city):not(.brandrow){display:none}
+body.m3d .city{display:block;flex:1;border-radius:30px;overflow:hidden;position:relative;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 30%,#FBF7F1 0%,#EADFCF 100%);box-shadow:0 30px 70px rgba(40,22,10,.12)}
+.city iframe,#cityfull iframe{width:100%;height:100%;border:0;display:block}
+.city .cap{position:absolute;left:22px;bottom:18px;font-size:13px;color:var(--soft);background:rgba(255,255,255,.75);backdrop-filter:blur(8px);padding:7px 13px;border-radius:20px;pointer-events:none}
+.city .cap b{color:var(--moka);font-weight:500}
+.tabs .t3d{display:none}
+#cityfull{position:fixed;inset:0;z-index:50;background:#F3ECE2;display:none}
+#cityfull.on{display:block}
+#cityfull .back{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));z-index:2;background:var(--moka);color:#fff;border-radius:24px;padding:9px 15px;font:500 13px Jost;box-shadow:0 8px 20px rgba(40,22,10,.25)}
+@media(max-width:900px){body.m3d .stage{padding:0}body.m3d .side{display:none}.tabs{grid-template-columns:repeat(6,1fr)}.tabs .t3d{display:grid}}
 </style>
 <main class="stage">
   <section class="side">
-    <p style="display:flex;align-items:center;gap:10px;color:var(--moka);margin:0 0 18px"><span class="mono" style="width:30px;height:30px"></span><span style="font-weight:500;letter-spacing:.02em">ONEL Gestion</span></p>
+    <p class="brandrow"><span class="mono" style="width:30px;height:30px"></span><span style="font-weight:500;letter-spacing:.02em">ONEL Gestion</span></p>
+    <div class="modes" role="group" aria-label="Affichage"><button data-m="3d" aria-pressed="true">Ville 3D</button><button data-m="2d" aria-pressed="false">Écrans détaillés</button></div>
+    <div class="city" id="city"><div class="cap"><b>La ville ONEL</b> · touchez un bâtiment, le téléphone suit</div></div>
     <h1>Votre boutique se gère <i>seule</i>, vous gardez l'œil.</h1>
     <p class="lead">Ventes, stock, rendez-vous du salon et messages des clientes au même endroit, sur votre téléphone, mis à jour en direct.</p>
     <div class="nav" id="nav"></div>
@@ -233,7 +253,7 @@ const st={tab:'accueil',p:'jour',u:'',q:'',a:'wa',day:0};
 
 $('#nav').innerHTML=SCREENS.map(([k,n,t,d])=>`<button data-t="${k}">${svg(k)}<span><b>${t}</b><small>${d}</small></span></button>`).join('');
 $('#tabs').innerHTML=SCREENS.map(([k,n])=>`<button data-t="${k}" aria-label="${n}">${svg(k)}<span>${n}</span>${k==='accueil'?'<em id="badge"></em>':k==='assistant'?'<em id="badge2">2</em>':''}</button>`).join('');
-function go(t){st.tab=t;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t));closeAll();$('#v-'+t).scrollTop=0}
+function go(t){st.tab=t;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t));closeAll();$('#v-'+t).scrollTop=0;window.sync3d&&window.sync3d(t)}
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(b.dataset.t));
 
 /* Accueil */
@@ -326,6 +346,32 @@ function toast(t){const d=document.createElement('div');d.textContent=t;d.style.
 window.ONEL={go,solve,period,filter,openConv,appt,tick,stop(){clearInterval(timer)},drawAs:a=>{st.a=a;drawAs()},day:d=>{st.day=d;drawA()},close:closeAll,toast};
 go('accueil');
 }
+</script>
+
+<div id="cityfull"><button class="back" id="back3d">← Retour à l’app</button></div>
+<script>
+(()=>{
+const Z2S={all:'accueil',ventes:'ventes',finances:'ventes',mode:'ventes',beaute:'ventes',stock:'stock',salon:'agenda',agenda:'agenda',assistant:'assistant',livraisons:'accueil'};
+const S2Z={accueil:'all',ventes:'finances',stock:'stock',agenda:'salon',assistant:'assistant'};
+const wide=()=>innerWidth>900;
+let side=null,full=null,quiet=false;
+function frame(mode,host){const f=document.createElement('iframe');f.src='gestion-3d.html?embed='+mode;f.title='Ville 3D ONEL';f.allow='fullscreen';host.appendChild(f);return f}
+function setMode(m){document.body.classList.toggle('m3d',m==='3d');document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));if(m==='3d'&&wide()&&!side)side=frame('side',document.getElementById('city'))}
+document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+window.sync3d=t=>{if(quiet)return;const z=S2Z[t]||'all';if(side)side.contentWindow.postMessage({onel:'focus',zone:z},'*')};
+addEventListener('message',e=>{const d=e.data||{};if(!d.onel)return;const s=Z2S[d.zone]||'accueil';
+ if(d.onel==='zone'){quiet=true;ONEL.go(s);quiet=false}
+ if(d.onel==='open'){closeFull();ONEL.go(s)}});
+const cf=document.getElementById('cityfull');
+function openFull(){if(!full)full=frame('full',cf);cf.classList.add('on')}
+function closeFull(){cf.classList.remove('on')}
+document.getElementById('back3d').onclick=closeFull;
+const tabs=document.getElementById('tabs');const b=document.createElement('button');b.className='t3d';b.setAttribute('aria-label','Ville 3D');
+b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span>3D</span>';
+b.onclick=openFull;tabs.appendChild(b);
+setMode('3d');
+addEventListener('resize',()=>{if(document.body.classList.contains('m3d')&&wide()&&!side)setMode('3d')});
+})();
 </script>
 </body>
 </html>

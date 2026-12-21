@@ -61,6 +61,10 @@ nav button.on{background:var(--cream);color:var(--moka)}
 .foot{position:fixed;left:18px;bottom:calc(20px + env(safe-area-inset-bottom));font-size:10.5px;color:#9b8473;z-index:4;line-height:1.5}
 .foot a{color:var(--moka)}
 .hint{position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom));font-size:10.5px;color:#9b8473;z-index:4}
+body.emb-side header,body.emb-side .kpis,body.emb-side nav,body.emb-side #sheet,body.emb-side .foot,body.emb-side .hint,body.emb-full .foot,body.emb-full .hint,body.emb-full .live{display:none!important}
+body.emb-side #toast{top:18px}
+body.emb-side,body.emb-side html{background:transparent}
+.open2d{display:block;width:100%;margin-top:8px;border:1px solid var(--moka);border-radius:12px;padding:10px;background:#fff;color:var(--moka);font:500 13px 'Jost';cursor:pointer}
 #loader{position:fixed;inset:0;background:var(--cream);display:grid;place-items:center;z-index:20;transition:opacity .8s}
 #loader img{width:90px;animation:breath 1.6s ease-in-out infinite}
 @keyframes breath{50%{opacity:.4;transform:scale(.94)}}
@@ -102,7 +106,7 @@ nav button.on{background:var(--cream);color:var(--moka)}
 </nav>
 <aside id="sheet"><button class="x" aria-label="Fermer">×</button><div id="sheet-c"></div></aside>
 <div id="toast"></div>
-<div class="foot">Maquette de démonstration · données fictives<br>Conçu par <a href="https://lequipesure.com" target="_blank">L’Équipe Sûre</a> · <a href="gestion.html">version 2D</a> · <a href="index.html">la boutique</a></div>
+<div class="foot">Maquette de démonstration · données fictives<br>Conçu par <a href="https://lequipesure.com" target="_blank">L’Équipe Sûre</a> · <a href="gestion.html">l’application complète</a> · <a href="index.html">la boutique</a></div>
 <div class="hint">Glissez pour tourner · pincez pour zoomer · touchez un bâtiment</div>
 
 <script type="module">
@@ -110,6 +114,7 @@ import * as THREE from 'three';
 import {OrbitControls} from './OrbitControls.js';
 import {RoundedBoxGeometry} from './RoundedBoxGeometry.js';
 
+const EMB=new URLSearchParams(location.search).get('embed');if(EMB)document.body.classList.add('emb-'+EMB);
 const C={cream:0xFAF7F2,sand:0xEFE4D4,road:0xD9CBB7,moka:0x6E4A33,deep:0x3B2618,gold:0xC9A27A,mustard:0xD9A441,green:0x2BB673,red:0xC8553D,blush:0xE9C9B6,leaf:0x8FA66B,leaf2:0x6E8C55,glass:0xBFD3D6};
 const $=s=>document.querySelector(s);
 const fmt=n=>n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g,' ')+' F';
@@ -349,7 +354,7 @@ const panels={
   <div class="row"><span>Sac Lina moka<small>Riviera 3 · livreur Yao</small></span><span class="chip">en route</span></div>
   <div class="row"><span>Sérum éclat ×2<small>Angré · livreur Koné</small></span><span class="chip green">livré</span></div>`};
 const sheet=$('#sheet');
-function openSheet(k){$('#sheet-c').innerHTML=(panels[k]||panels.all)();sheet.classList.add('open');const b=$('#sheet-c [data-go]');if(b)b.onclick=()=>focus(b.dataset.go);const r=$('#reorder');if(r)r.onclick=()=>{toast('Bon de commande envoyé au fournisseur sur WhatsApp');r.textContent='Commande envoyée ✓';r.disabled=true}}
+function openSheet(k){$('#sheet-c').innerHTML=(panels[k]||panels.all)();if(EMB==='full'){const h=$('#sheet-c .sub');h&&h.insertAdjacentHTML('afterend',`<button class="open2d" id="open2d" style="margin:0 0 10px">Ouvrir l’écran détaillé →</button>`)}const o2=$('#open2d');if(o2)o2.onclick=()=>parent.postMessage({onel:'open',zone:k},'*');sheet.classList.add('open');const b=$('#sheet-c [data-go]');if(b)b.onclick=()=>focus(b.dataset.go);const r=$('#reorder');if(r)r.onclick=()=>{toast('Bon de commande envoyé au fournisseur sur WhatsApp');r.textContent='Commande envoyée ✓';r.disabled=true}}
 $('#sheet .x').onclick=()=>{sheet.classList.remove('open');focus('all',false)};
 
 // ---------- camera moves ----------
@@ -361,10 +366,11 @@ function focus(k,open=true){
  controls.autoRotate=k==='all';
  let tgt,pos;
  if(k==='all'||!zones[k]){tgt=homeT.clone();pos=homePos.clone()}
- else{const z=zones[k];tgt=new THREE.Vector3(z.x,2,z.z);const dir=new THREE.Vector3(z.x,0,z.z);if(dir.length()<1)dir.set(1,0,1);dir.normalize();pos=tgt.clone().add(dir.multiplyScalar(mobile?21:12)).add(new THREE.Vector3(mobile?6:5,mobile?20:11,mobile?6:5));if(mobile)tgt.y=-7}
+ else{const z=zones[k];tgt=new THREE.Vector3(z.x,2,z.z);const dir=new THREE.Vector3(z.x,0,z.z);if(dir.length()<1)dir.set(1,0,1);dir.normalize();pos=tgt.clone().add(dir.multiplyScalar(mobile?21:EMB==='side'?16:12)).add(new THREE.Vector3(mobile?6:5,mobile?20:11,mobile?6:5));if(mobile)tgt.y=-7}
  fly={s:performance.now(),p0:camera.position.clone(),t0:controls.target.clone(),p1:pos,t1:tgt};
- if(open)openSheet(k);
+ if(open){if(EMB==='side')parent.postMessage({onel:'zone',zone:k},'*');else openSheet(k)}
 }
+addEventListener('message',e=>{const d=e.data||{};if(d.onel==='focus')focus(d.zone,false)});
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>focus(views[b.dataset.z]||b.dataset.z));
 
 // click on buildings
@@ -418,7 +424,7 @@ function frame(now){
  renderer.render(scene,camera);
  // project labels
  const w=innerWidth,h=innerHeight;
- for(const l of labels){v.copy(l.pos).project(camera);const sy=(-v.y*.5+.5)*h;const vis=v.z<1&&Math.abs(v.x)<(mobile?.8:1.05)&&sy>(mobile?150:140)&&sy<h-60;l.el.style.display=vis?'':'none';if(vis){l.el.style.left=(v.x*.5+.5)*w+'px';l.el.style.top=(-v.y*.5+.5)*h+'px';l.el.style.zIndex=Math.round((1-v.z)*1e4)}}
+ for(const l of labels){v.copy(l.pos).project(camera);const sy=(-v.y*.5+.5)*h;const vis=v.z<1&&Math.abs(v.x)<(mobile?.8:1.05)&&sy>(EMB==='side'?16:mobile?150:140)&&sy<h-60;l.el.style.display=vis?'':'none';if(vis){l.el.style.left=(v.x*.5+.5)*w+'px';l.el.style.top=(-v.y*.5+.5)*h+'px';l.el.style.zIndex=Math.round((1-v.z)*1e4)}}
  const t=new Date();$('#clock').textContent='En direct · '+t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
  requestAnimationFrame(frame);
 }
